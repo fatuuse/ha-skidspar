@@ -1,0 +1,23 @@
+# Approximation av "första snön": ett spår går från inget omdöme till ett omdöme
+# under oktober–december. Sajten har inget snödjup.
+alias: Skidspår – första snön
+triggers:
+  - trigger: state
+    entity_id: event.testgarden_sparuppdatering
+    not_from: unavailable
+conditions:
+  - condition: state
+    entity_id: event.testgarden_sparuppdatering
+    attribute: event_type
+    state: status_changed
+  - condition: template
+    value_template: >
+      {% set a = trigger.to_state.attributes %}
+      {{ a.previous_classic_quality in [none, 0] and a.previous_skate_quality in [none, 0] }}
+  - condition: template
+    value_template: "{{ now().month in [10, 11, 12] }}"
+actions:
+  - action: notify.mobile_app_telefon
+    data:
+      title: "Första snön? ❄️"
+      message: "Nu finns det omdömen för {{ state_attr(trigger.entity_id, 'friendly_name') }}."
