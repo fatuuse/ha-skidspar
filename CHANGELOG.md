@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1 - 2026-12-07
+
+### Fixed
+- Hassfest: the example link in the search step is now a description placeholder instead of text in the translations.
+- CI: workflows for quality (ruff, mypy), tests, validate, tag and release; `pyproject.toml` has a `test` dependency group and `asyncio_mode = "auto"`.
+- Mypy: event attributes can hold decimal ratings; removed the unused `rendered_at_ms`.
+
+### Added
+- README: notice that the integration is unofficial and may stop working.
+
 ## 0.1.0 - 2026-12-07
 
 ### Fixed

@@ -4,6 +4,9 @@ Följ längdskidspår från [skidspar.se](https://www.skidspar.se): när spåren
 
 Skidspar.se har inget dokumenterat API, och `api.skidspar.se` stänger ute automatiska hämtningar i sin `robots.txt`, så det används inte. Integrationen läser samma data som anläggningssidan själv laddar: först den lätta `.data`-varianten av sidan (bara anläggningsdelen) och, om den inte går att läsa, sidans HTML. Det är ett anrop per uppdatering, och det anropet innehåller alla spår och rapporterna.
 
+> [!NOTE]
+> Integrationen är inte skapad av, godkänd av eller kopplad till Skidspår.se. Den läser sajtens publika sidor och saknar stöd från sajtens ägare. Ändrar sajten sina sidor, sin data eller sina villkor kan integrationen sluta fungera, utan förvarning. Använd den på egen risk.
+
 ## Vad du får
 
 Per anläggning (en enhet):
