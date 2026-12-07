@@ -1,0 +1,18 @@
+# Notis när ett spår har spårats. Byt entitetsnamn och notify-tjänst.
+alias: Skidspår – nypistat
+triggers:
+  - trigger: state
+    entity_id: event.testgarden_sparuppdatering
+    not_from: unavailable
+conditions:
+  - condition: state
+    entity_id: event.testgarden_sparuppdatering
+    attribute: event_type
+    state: groomed
+actions:
+  - action: notify.mobile_app_telefon
+    data:
+      title: "Nypistat ⛷️"
+      message: >
+        {{ state_attr(trigger.entity_id, 'friendly_name') }} spårades
+        {{ as_timestamp(trigger.to_state.attributes.last_groomed) | timestamp_custom('%H:%M') }}.

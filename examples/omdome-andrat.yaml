@@ -1,0 +1,19 @@
+# Notis när omdömet för ett spår ändras. Byt entitetsnamn och notify-tjänst.
+alias: Skidspår – omdöme ändrat
+triggers:
+  - trigger: state
+    entity_id: event.testgarden_sparuppdatering
+    not_from: unavailable
+conditions:
+  - condition: state
+    entity_id: event.testgarden_sparuppdatering
+    attribute: event_type
+    state: status_changed
+actions:
+  - action: notify.mobile_app_telefon
+    data:
+      message: >
+        Klassiskt {{ trigger.to_state.attributes.previous_classic_quality | default('–') }}
+        → {{ trigger.to_state.attributes.classic_quality | default('–') }},
+        skate {{ trigger.to_state.attributes.previous_skate_quality | default('–') }}
+        → {{ trigger.to_state.attributes.skate_quality | default('–') }}.

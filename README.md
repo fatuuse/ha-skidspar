@@ -1,0 +1,82 @@
+# Skidspår för Home Assistant
+
+Följ längdskidspår från [skidspar.se](https://www.skidspar.se): när spåren senast spårades, omdömen, meddelanden och nya rapporter.
+
+Skidspar.se har inget dokumenterat API, och `api.skidspar.se` stänger ute automatiska hämtningar i sin `robots.txt`, så det används inte. Integrationen läser samma data som anläggningssidan själv laddar: först den lätta `.data`-varianten av sidan (bara anläggningsdelen) och, om den inte går att läsa, sidans HTML. Det är ett anrop per uppdatering, och det anropet innehåller alla spår och rapporterna.
+
+## Vad du får
+
+Per anläggning (en enhet):
+- **Senaste rapport**: kommentaren i den senaste rapporten. Attribut: datum, betyg, om den kommer från anläggningen. Författarens namn sparas inte.
+- **Senaste rapport datum**.
+- **Meddelande**: anläggningens meddelande (hela texten finns i attributet `full_text`).
+- **Senast hämtad** (diagnostik).
+- **Uppdatera nu** (knapp): hämtar senaste status direkt, utanför schemat. Tryck inom 30 sekunder efter en hämtning ignoreras.
+- **Anläggningsuppdatering** (event): `new_report` när en ny rapport syns (med kommentar, betyg och datum som attribut).
+
+Per valt spår (en enhet):
+- **Senast spårat**: tidpunkt (attribut för klassiskt och skate).
+- **Omdöme klassiskt** och **Omdöme skate**: stjärnbetyg 0–5 (snitt, en decimal) när spåret har rapporterats.
+- **Längd** (diagnostik), med bland annat belysning, konstsnö, hund tillåten och spåravgift som attribut.
+- **Spåruppdatering** (event): `groomed` när spåret har spårats, `status_changed` när omdömet ändras.
+
+Events skickas inte vid omstart, bara när något ändras mellan två uppdateringar.
+
+## Installation
+
+1. HACS → Integrationer → ⋮ → Anpassade arkiv → lägg till repot som *Integration*.
+2. Installera **Skidspår** och starta om Home Assistant.
+3. Inställningar → Enheter och tjänster → Lägg till integration → **Skidspår**.
+4. Sök på anläggningens namn eller klistra in länken, och välj sedan spår.
+
+## Uppdatering
+
+En gång i timmen mellan 06:00 och 22:00 som standard, första hämtningen 06:00 och sista 22:00. Intervall (15–240 minuter) och timmar ändras i Alternativ. Home Assistant hämtar också vid start.
+
+**Lugna perioder:** har inget spår spårats och ingen rapport skrivits på 48 timmar hämtas anläggningen högst var tredje timme. Det vanliga intervallet gäller igen så fort något nytt syns.
+
+**Lågsäsong:** har inget spår spårats och ingen rapport skrivits på 14 dagar hämtas anläggningen bara en gång per dygn (vid starttimmen). Så fort något nytt syns gäller det vanliga intervallet igen. Knappen *Uppdatera nu* fungerar alltid.
+
+## Automation
+
+Färdiga exempel finns i mappen [`examples/`](examples/):
+
+- [`alla-spar.yaml`](examples/alla-spar.yaml): **en** automation för alla spår och anläggningar, via bus-eventet `skidspar_update`.
+- [`nypistat.yaml`](examples/nypistat.yaml): notis när ett spår har spårats.
+- [`omdome-andrat.yaml`](examples/omdome-andrat.yaml): notis när omdömet ändras.
+- [`forsta-snon.yaml`](examples/forsta-snon.yaml): approximation av första snön för säsongen.
+- [`ny-rapport.yaml`](examples/ny-rapport.yaml): notis vid ny rapport på anläggningen.
+
+Byt `notify`-tjänst (och entitetsnamn i de enskilda exemplen). Kopiera in i en ny automation (⋮ → Redigera i YAML).
+
+### Event på event-bussen
+
+Vid varje upptäckt ändring skickas även eventet `skidspar_update` (förutom event-entiteterna). Data:
+
+| Nyckel | Innehåll |
+|---|---|
+| `change` | `groomed`, `status_changed` eller `new_report` |
+| `facility`, `facility_path`, `facility_id` | anläggningen |
+| `trail_id`, `trail_name` | spåret (tomma för `new_report`) |
+| `last_groomed`, `last_groomed_classic`, `last_groomed_skate` | vid `groomed` |
+| `classic_quality`, `skate_quality`, `previous_…` | vid `status_changed` |
+| `report_id`, `created`, `comment`, `grade`, `by_admin`, `new_reports` | vid `new_report` |
+
+Skickas inte vid omstart eller första hämtningen. Rapportförfattarnas namn tas aldrig med.
+
+## Felsökning
+
+- **Diagnostik**: Enheter och tjänster → Skidspår → ⋮ → Ladda ner diagnostik.
+- **Råa sidor**: Alternativ → *Spara råa sidor för felsökning* sparar sidans HTML, `.data`-svaret och den avkodade datan i `config/skidspar_debug/`. Kontrollera filerna innan du delar dem, eftersom rapporter kan innehålla namn.
+- **Debug-loggning**:
+  ```yaml
+  logger:
+    logs:
+      custom_components.skidspar: debug
+  ```
+- Om en anläggning eller ett spår försvinner från sajten, eller sidan inte går att läsa, visas ett ärende under Reparationer.
+
+## Begränsningar
+
+- Sajten kan ändra formatet på den inbäddade datan. Då blir sensorerna otillgängliga med ett tydligt fel i loggen och ett ärende.
+- Sidan visar bara de senaste rapporterna.

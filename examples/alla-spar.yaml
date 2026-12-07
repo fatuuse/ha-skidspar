@@ -1,0 +1,42 @@
+# En automation för ALLA spår och anläggningar i integrationen.
+# Integrationen skickar eventet skidspar_update vid varje ändring, så nya spår
+# fångas utan att du ändrar något. Byt notify-tjänst.
+#
+# Filtrera vid behov i trigger, till exempel på en anläggning:
+#   event_data:
+#     facility_path: /stockholm/varmdo/ingaro-golfbana
+alias: Skidspår – alla spår
+mode: queued
+max: 10
+triggers:
+  - trigger: event
+    event_type: skidspar_update
+actions:
+  - variables:
+      d: "{{ trigger.event.data }}"
+      name: "{{ d.facility }}{{ ' – ' ~ d.trail_name if d.trail_name else '' }}"
+  - choose:
+      - conditions: "{{ d.change == 'groomed' }}"
+        sequence:
+          - action: notify.mobile_app_telefon
+            data:
+              title: "Nypistat ⛷️"
+              message: >
+                {{ name }} spårades
+                {{ as_timestamp(d.last_groomed) | timestamp_custom('%H:%M') }}.
+      - conditions: "{{ d.change == 'status_changed' }}"
+        sequence:
+          - action: notify.mobile_app_telefon
+            data:
+              title: "Nytt omdöme"
+              message: >
+                {{ name }}: klassiskt {{ d.previous_classic_quality | default('–') }}
+                → {{ d.classic_quality | default('–') }}, skate
+                {{ d.previous_skate_quality | default('–') }}
+                → {{ d.skate_quality | default('–') }}.
+      - conditions: "{{ d.change == 'new_report' }}"
+        sequence:
+          - action: notify.mobile_app_telefon
+            data:
+              title: "Ny rapport"
+              message: "{{ name }}: {{ d.comment | default('(ingen text)') }}"

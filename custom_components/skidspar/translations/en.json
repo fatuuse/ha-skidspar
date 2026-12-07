@@ -1,0 +1,215 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Find a facility",
+        "description": "Search for a ski facility on skidspar.se, or paste the facility link.",
+        "data": {
+          "query": "Search or link"
+        },
+        "data_description": {
+          "query": "For example \"Hellasgården\" or https://www.skidspar.se/stockholm/nacka/hellasgarden"
+        }
+      },
+      "facility": {
+        "title": "Choose facility",
+        "description": "{count} facilities found.",
+        "data": {
+          "facility": "Facility"
+        }
+      },
+      "trails": {
+        "title": "Choose trails",
+        "description": "Choose the trails at {facility} to follow.",
+        "data": {
+          "trails": "Trails"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach skidspar.se.",
+      "not_found": "The facility page was not found.",
+      "invalid_page": "The page did not look like a skidspar.se facility page.",
+      "invalid_url": "Not a valid skidspar.se facility link.",
+      "no_results": "No facilities matched the search.",
+      "query_too_short": "Enter at least two characters.",
+      "no_trails_selected": "Choose at least one trail."
+    },
+    "abort": {
+      "already_configured": "This facility is already configured.",
+      "no_trails": "The facility has no trails listed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Skidspår options",
+        "menu_options": {
+          "settings": "Settings",
+          "debug": "Save raw pages for troubleshooting"
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "data": {
+          "trails": "Trails",
+          "scan_interval": "Update interval",
+          "active_start": "Active from (hour)",
+          "active_end": "Active until (hour)"
+        },
+        "data_description": {
+          "scan_interval": "Minutes between updates, in steps of 15. Each update is one request.",
+          "active_start": "Trails are updated from this hour.",
+          "active_end": "Last update at this hour."
+        }
+      }
+    },
+    "error": {
+      "no_trails_selected": "Choose at least one trail.",
+      "invalid_hours": "The end hour must be later than the start hour."
+    },
+    "abort": {
+      "cannot_connect": "Could not reach skidspar.se.",
+      "not_found": "The facility page was not found.",
+      "invalid_page": "The page did not look like a skidspar.se facility page.",
+      "debug_saved": "Saved {files} to {folder}."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_groomed": {
+        "name": "Last groomed",
+        "state_attributes": {
+          "classic": {
+            "name": "Classic"
+          },
+          "skate": {
+            "name": "Skate"
+          }
+        }
+      },
+      "classic_quality": {
+        "name": "Classic rating"
+      },
+      "skate_quality": {
+        "name": "Skate rating"
+      },
+      "length": {
+        "name": "Length",
+        "state_attributes": {
+          "active": {
+            "name": "Active"
+          },
+          "classic": {
+            "name": "Classic"
+          },
+          "skate": {
+            "name": "Skate"
+          },
+          "lit": {
+            "name": "Lit"
+          },
+          "artificial_snow": {
+            "name": "Artificial snow"
+          },
+          "dogs_allowed": {
+            "name": "Dogs allowed"
+          },
+          "track_fee": {
+            "name": "Trail fee"
+          }
+        }
+      },
+      "latest_report": {
+        "name": "Latest report",
+        "state_attributes": {
+          "report_id": {
+            "name": "Report ID"
+          },
+          "created": {
+            "name": "Created"
+          },
+          "comment": {
+            "name": "Comment"
+          },
+          "grade": {
+            "name": "Grade"
+          },
+          "by_admin": {
+            "name": "By facility"
+          }
+        }
+      },
+      "latest_report_date": {
+        "name": "Latest report date"
+      },
+      "news": {
+        "name": "Notice",
+        "state_attributes": {
+          "full_text": {
+            "name": "Full text"
+          }
+        }
+      },
+      "last_fetched": {
+        "name": "Last fetched"
+      }
+    },
+    "event": {
+      "trail_update": {
+        "name": "Trail update",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "groomed": "Groomed",
+              "status_changed": "Condition changed"
+            }
+          }
+        }
+      },
+      "facility_update": {
+        "name": "Facility update",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_report": "New report"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh now"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Could not reach skidspar.se: {error}"
+    },
+    "facility_not_found": {
+      "message": "The facility page {path} no longer exists."
+    },
+    "invalid_page": {
+      "message": "Could not read the page from skidspar.se: {error}"
+    },
+    "refresh_failed": {
+      "message": "Could not update from skidspar.se: {error}"
+    }
+  },
+  "issues": {
+    "facility_not_found": {
+      "title": "Skidspår facility not found",
+      "description": "The page {path} on skidspar.se no longer exists. The facility may have been renamed or removed. Remove the integration entry and add the facility again."
+    },
+    "trails_removed": {
+      "title": "Skidspår trails removed",
+      "description": "Trails {trails} are no longer listed at {facility}. Open the integration options and update the trail selection."
+    },
+    "invalid_page": {
+      "title": "Skidspår page could not be read",
+      "description": "The page {path} on skidspar.se could not be read: {error}. The site may have changed. Save raw pages from the integration options and report the problem."
+    }
+  }
+}

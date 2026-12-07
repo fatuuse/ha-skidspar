@@ -1,0 +1,215 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hitta anläggning",
+        "description": "Sök efter en anläggning på skidspar.se eller klistra in länken till den.",
+        "data": {
+          "query": "Sök eller länk"
+        },
+        "data_description": {
+          "query": "Till exempel \"Hellasgården\" eller https://www.skidspar.se/stockholm/nacka/hellasgarden"
+        }
+      },
+      "facility": {
+        "title": "Välj anläggning",
+        "description": "{count} anläggningar hittades.",
+        "data": {
+          "facility": "Anläggning"
+        }
+      },
+      "trails": {
+        "title": "Välj spår",
+        "description": "Välj vilka spår på {facility} som ska följas.",
+        "data": {
+          "trails": "Spår"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunde inte nå skidspar.se.",
+      "not_found": "Anläggningens sida hittades inte.",
+      "invalid_page": "Sidan såg inte ut som en anläggningssida på skidspar.se.",
+      "invalid_url": "Inte en giltig länk till en anläggning på skidspar.se.",
+      "no_results": "Inga anläggningar matchade sökningen.",
+      "query_too_short": "Skriv minst två tecken.",
+      "no_trails_selected": "Välj minst ett spår."
+    },
+    "abort": {
+      "already_configured": "Anläggningen är redan tillagd.",
+      "no_trails": "Anläggningen har inga spår listade."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Inställningar för Skidspår",
+        "menu_options": {
+          "settings": "Inställningar",
+          "debug": "Spara råa sidor för felsökning"
+        }
+      },
+      "settings": {
+        "title": "Inställningar",
+        "data": {
+          "trails": "Spår",
+          "scan_interval": "Uppdateringsintervall",
+          "active_start": "Aktiv från (timme)",
+          "active_end": "Aktiv till (timme)"
+        },
+        "data_description": {
+          "scan_interval": "Minuter mellan uppdateringar, i steg om 15. Varje uppdatering är ett anrop.",
+          "active_start": "Spåren uppdateras från den här timmen.",
+          "active_end": "Sista uppdateringen sker den här timmen."
+        }
+      }
+    },
+    "error": {
+      "no_trails_selected": "Välj minst ett spår.",
+      "invalid_hours": "Sluttiden måste vara senare än starttiden."
+    },
+    "abort": {
+      "cannot_connect": "Kunde inte nå skidspar.se.",
+      "not_found": "Anläggningens sida hittades inte.",
+      "invalid_page": "Sidan såg inte ut som en anläggningssida på skidspar.se.",
+      "debug_saved": "Sparade {files} i {folder}."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "last_groomed": {
+        "name": "Senast spårat",
+        "state_attributes": {
+          "classic": {
+            "name": "Klassiskt"
+          },
+          "skate": {
+            "name": "Skate"
+          }
+        }
+      },
+      "classic_quality": {
+        "name": "Omdöme klassiskt"
+      },
+      "skate_quality": {
+        "name": "Omdöme skate"
+      },
+      "length": {
+        "name": "Längd",
+        "state_attributes": {
+          "active": {
+            "name": "Aktivt"
+          },
+          "classic": {
+            "name": "Klassiskt"
+          },
+          "skate": {
+            "name": "Skate"
+          },
+          "lit": {
+            "name": "Belysning"
+          },
+          "artificial_snow": {
+            "name": "Konstsnö"
+          },
+          "dogs_allowed": {
+            "name": "Hund tillåten"
+          },
+          "track_fee": {
+            "name": "Spåravgift"
+          }
+        }
+      },
+      "latest_report": {
+        "name": "Senaste rapport",
+        "state_attributes": {
+          "report_id": {
+            "name": "Rapport-id"
+          },
+          "created": {
+            "name": "Skapad"
+          },
+          "comment": {
+            "name": "Kommentar"
+          },
+          "grade": {
+            "name": "Betyg"
+          },
+          "by_admin": {
+            "name": "Från anläggningen"
+          }
+        }
+      },
+      "latest_report_date": {
+        "name": "Senaste rapport datum"
+      },
+      "news": {
+        "name": "Meddelande",
+        "state_attributes": {
+          "full_text": {
+            "name": "Hela texten"
+          }
+        }
+      },
+      "last_fetched": {
+        "name": "Senast hämtad"
+      }
+    },
+    "event": {
+      "trail_update": {
+        "name": "Spåruppdatering",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "groomed": "Spårat",
+              "status_changed": "Omdöme ändrat"
+            }
+          }
+        }
+      },
+      "facility_update": {
+        "name": "Anläggningsuppdatering",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_report": "Ny rapport"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Uppdatera nu"
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Kunde inte nå skidspar.se: {error}"
+    },
+    "facility_not_found": {
+      "message": "Anläggningens sida {path} finns inte längre."
+    },
+    "invalid_page": {
+      "message": "Kunde inte läsa sidan från skidspar.se: {error}"
+    },
+    "refresh_failed": {
+      "message": "Kunde inte uppdatera från skidspar.se: {error}"
+    }
+  },
+  "issues": {
+    "facility_not_found": {
+      "title": "Skidspår: anläggningen hittades inte",
+      "description": "Sidan {path} på skidspar.se finns inte längre. Anläggningen kan ha bytt namn eller tagits bort. Ta bort integrationen och lägg till anläggningen igen."
+    },
+    "trails_removed": {
+      "title": "Skidspår: spår borttagna",
+      "description": "Spåren {trails} finns inte längre på {facility}. Öppna integrationens alternativ och uppdatera valet av spår."
+    },
+    "invalid_page": {
+      "title": "Skidspår: sidan kunde inte läsas",
+      "description": "Sidan {path} på skidspar.se kunde inte läsas: {error}. Sajten kan ha ändrats. Spara råa sidor från integrationens alternativ och rapportera problemet."
+    }
+  }
+}

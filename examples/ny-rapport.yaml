@@ -1,0 +1,16 @@
+# Notis när anläggningen får en ny rapport (kommentar). Använd anläggningens event.
+alias: Skidspår – ny rapport
+triggers:
+  - trigger: state
+    entity_id: event.testgarden_anlaggning_uppdatering
+    not_from: unavailable
+conditions:
+  - condition: state
+    entity_id: event.testgarden_anlaggning_uppdatering
+    attribute: event_type
+    state: new_report
+actions:
+  - action: notify.mobile_app_telefon
+    data:
+      title: "Ny rapport"
+      message: "{{ trigger.to_state.attributes.comment | default('(ingen text)') }}"
