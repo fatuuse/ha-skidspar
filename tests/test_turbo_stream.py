@@ -14,7 +14,6 @@ from custom_components.skidspar.turbo_stream import (
     decode_text,
     extract_payload,
     find_route,
-    rendered_at_ms,
 )
 
 
@@ -53,13 +52,6 @@ def test_extract_payload_and_decode_page() -> None:
     assert route["data"]["comments"][0]["comment"].startswith("Ca 800 m")
 
 
-def test_rendered_at_ms() -> None:
-    """The server render time comes from the dehydrated query."""
-    route = find_route(decode_page(load_fixture("facility_quiet.html")), "facility")
-    assert rendered_at_ms(route) == 1796576400000
-    assert rendered_at_ms({}) is None
-
-
 def test_missing_data_raises() -> None:
     """Pages without embedded data raise."""
     with pytest.raises(TurboStreamError):
@@ -86,7 +78,6 @@ def test_single_fetch_layout() -> None:
     assert "loaderData" not in root
     route = find_route(root, "facility")
     assert route["data"]["facility"]["name"] == "Testgården"
-    assert rendered_at_ms(route) == 1796576400000
 
 
 def test_both_layouts_give_the_same_data() -> None:
