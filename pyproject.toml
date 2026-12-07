@@ -1,3 +1,27 @@
+[project]
+name = "ha-skidspar"
+# Only used for the dev environment; the integration version is in manifest.json.
+version = "0.0.0"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+test = [
+    "aiohttp",
+    "beautifulsoup4>=4.12.0",
+    "mypy",
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
 [tool.ruff]
 target-version = "py311"
 line-length = 100
@@ -20,3 +44,4 @@ convention = "google"
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests"]
+asyncio_mode = "auto"
