@@ -47,6 +47,7 @@ from .const import (
     DEFAULT_ACTIVE_START,
     DEFAULT_SCAN_INTERVAL_MIN,
     DOMAIN,
+    EXAMPLE_URL,
     LOGGER,
     MAX_SCAN_INTERVAL_MIN,
     MAX_SEARCH_RESULTS,
@@ -172,6 +173,7 @@ class SkidsparConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Schema({vol.Required(CONF_QUERY): TextSelector()}), user_input
             ),
             errors=errors,
+            description_placeholders={"example_url": EXAMPLE_URL},
         )
 
     async def _async_search(self, query: str) -> list[SearchResult]:

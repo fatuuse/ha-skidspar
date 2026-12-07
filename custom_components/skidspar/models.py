@@ -100,7 +100,7 @@ class ChangeEvent:
 
     change: ChangeType
     trail_id: int | None
-    attributes: dict[str, str | int | None] = field(default_factory=dict)
+    attributes: dict[str, str | int | float | None] = field(default_factory=dict)
 
 
 @dataclass(frozen=True, slots=True)
