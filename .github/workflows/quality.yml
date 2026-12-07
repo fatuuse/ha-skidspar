@@ -1,0 +1,36 @@
+name: Code Quality
+permissions:
+  contents: read
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync --group test
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Mypy strict (moduler utan Home Assistant)
+        run: >-
+          uv run mypy --follow-imports=silent
+          custom_components/skidspar/const.py
+          custom_components/skidspar/dates.py
+          custom_components/skidspar/models.py
+          custom_components/skidspar/parser.py
+          custom_components/skidspar/summaries.py
+          custom_components/skidspar/turbo_stream.py
