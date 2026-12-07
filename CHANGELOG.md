@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.1.0 - 2026-12-07
+
+### Fixed
+- More debug logging: skipped/started scheduled checks, which fetch variant was used, and detected events. The debug dump also saves the light `.data` response.
+- A missing facility (HTTP 404 on `.data`) now raises the repair issue directly instead of trying the fallbacks.
+
+### Added
+- Bus event `skidspar_update` for every detected change, and `examples/alla-spar.yaml` that handles all trails and facilities with one trigger.
+- Button *Refresh now* fetches the latest status outside the schedule (ignored within 30 s of a fetch).
+- Quiet spell: with no grooming and no report for 48 hours the facility is fetched at most every 3 hours. Diagnostics show `quiet`.
+- Off season: with no grooming and no report for 14 days the facility is fetched once a day; the normal interval resumes as soon as something happens. Diagnostics show `dormant`.
+- Config flow: search on skidspar.se (via the `sok.data` response, the search page as fallback; at most 50 hits) or paste a facility link, then choose trails.
+- Reads the facility data (React Router turbo-stream): the light `.data` response (facility route only, `?_routes=`) first, then the full `.data`, the page HTML as fallback. One request per update for all trails and reports.
+- Sensors per trail: last groomed (classic and skate), classic and skate rating, length with trail properties.
+- Sensors per facility: latest report, latest report date, notice, last fetched.
+- Event entities: `groomed` and `status_changed` per trail; `new_report` per facility.
+- Options: trail selection, update interval, active hours (default hourly, 06:00 to 22:00) and saving raw pages for troubleshooting.
+- Diagnostics, repair issues for removed facilities and trails and unreadable pages, Swedish and English translations, icons.
+- The site's facility-wide "hours since grooming" follows the latest report from anyone, so it is not used as a grooming time; grooming is only taken from per-trail values.
+- Trail rating is the average star grade (0-5) with one decimal. Grooming time is read from `lastGroomed*` when it is a timestamp, otherwise from `ageHoursOf*Grooming` (the text, such as `1day`, is only a range and is ignored); such a time is only accurate to about an hour and is kept steady between refreshes.
+- Tests for the stream decoder, parsing and change detection.
