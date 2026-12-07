@@ -8,7 +8,7 @@
           "query": "Sök eller länk"
         },
         "data_description": {
-          "query": "Till exempel \"Hellasgården\" eller https://www.skidspar.se/stockholm/nacka/hellasgarden"
+          "query": "Till exempel \"Hellasgården\" eller {example_url}"
         }
       },
       "facility": {
