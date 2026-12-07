@@ -1,0 +1,72 @@
+{
+  "entity": {
+    "sensor": {
+      "last_groomed": {
+        "default": "mdi:snowmobile"
+      },
+      "classic_quality": {
+        "default": "mdi:ski-cross-country",
+        "state": {
+          "1": "mdi:numeric-1-circle-outline",
+          "2": "mdi:numeric-2-circle-outline",
+          "3": "mdi:numeric-3-circle-outline",
+          "4": "mdi:numeric-4-circle-outline",
+          "5": "mdi:numeric-5-circle-outline"
+        }
+      },
+      "skate_quality": {
+        "default": "mdi:ski",
+        "state": {
+          "1": "mdi:numeric-1-circle-outline",
+          "2": "mdi:numeric-2-circle-outline",
+          "3": "mdi:numeric-3-circle-outline",
+          "4": "mdi:numeric-4-circle-outline",
+          "5": "mdi:numeric-5-circle-outline"
+        }
+      },
+      "length": {
+        "default": "mdi:map-marker-distance"
+      },
+      "latest_report": {
+        "default": "mdi:comment-text-outline"
+      },
+      "latest_report_date": {
+        "default": "mdi:calendar-clock"
+      },
+      "news": {
+        "default": "mdi:bullhorn-outline"
+      },
+      "last_fetched": {
+        "default": "mdi:cloud-download-outline"
+      }
+    },
+    "event": {
+      "trail_update": {
+        "default": "mdi:ski-cross-country",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "groomed": "mdi:snowmobile",
+              "status_changed": "mdi:list-status"
+            }
+          }
+        }
+      },
+      "facility_update": {
+        "default": "mdi:message-text-outline",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_report": "mdi:comment-plus-outline"
+            }
+          }
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    }
+  }
+}
