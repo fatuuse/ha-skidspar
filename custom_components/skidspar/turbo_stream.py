@@ -125,16 +125,3 @@ def find_route(root: dict[str, JsonValue], required_key: str) -> dict[str, JsonV
             if isinstance(data, dict) and isinstance(data.get(required_key), dict):
                 return candidate
     raise TurboStreamError(f"no route with {required_key}")
-
-
-def rendered_at_ms(route: dict[str, JsonValue]) -> int | None:
-    """Return when the server loaded the data (ms since epoch), if present."""
-    state = route.get("dehydratedState")
-    if not isinstance(state, dict) or not isinstance(state.get("queries"), list):
-        return None
-    times = [
-        query["dehydratedAt"]
-        for query in state["queries"]
-        if isinstance(query, dict) and isinstance(query.get("dehydratedAt"), int)
-    ]
-    return max(times) if times else None  # type: ignore[return-value]

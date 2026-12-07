@@ -81,7 +81,7 @@ def _iso(value: datetime | None) -> str | None:
     return value.isoformat() if value else None
 
 
-def report_attributes(report: Report) -> dict[str, str | int | None]:
+def report_attributes(report: Report) -> dict[str, str | int | float | None]:
     """Return event/state attributes for a report (no author names)."""
     return {
         "report_id": report.report_id,
@@ -200,7 +200,7 @@ def detect_changes(
 
 def bus_event_data(
     event: ChangeEvent, facility: Facility, trails: Mapping[int, Trail]
-) -> dict[str, str | int | None]:
+) -> dict[str, str | int | float | None]:
     """Return the payload of the ``skidspar_update`` bus event (no author names)."""
     trail = trails.get(event.trail_id) if event.trail_id is not None else None
     return {
