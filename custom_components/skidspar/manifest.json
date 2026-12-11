@@ -9,5 +9,5 @@
   "issue_tracker": "https://github.com/fatuuse/ha-skidspar/issues",
   "loggers": ["custom_components.skidspar"],
   "requirements": ["beautifulsoup4>=4.12.0"],
-  "version": "0.1.1"
+  "version": "0.1.2"
 }

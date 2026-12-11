@@ -12,7 +12,7 @@ BASE_URL: Final = "https://www.skidspar.se"
 EXAMPLE_URL: Final = f"{BASE_URL}/stockholm/nacka/hellasgarden"
 SITE_TIMEZONE: Final = "Europe/Stockholm"
 REQUEST_TIMEOUT: Final = 20
-USER_AGENT: Final = "HomeAssistant-Skidspar/0.1.1"
+USER_AGENT: Final = "HomeAssistant-Skidspar/0.1.2"
 
 CONF_FACILITY_PATH: Final = "facility_path"
 CONF_FACILITY_NAME: Final = "facility_name"
