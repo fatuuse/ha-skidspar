@@ -63,6 +63,7 @@ from .parser import (
     looks_like_url,
     normalize_facility_path,
     parse_facility,
+    parse_facility_data,
     parse_search,
     parse_search_data,
 )
@@ -86,8 +87,16 @@ async def async_load_facility(hass: HomeAssistant, path: str) -> Facility:
     """Fetch and parse a facility page, mapping errors to flow error keys."""
     client = SkidsparClient(async_get_clientsession(hass))
     try:
-        html = await client.async_get_facility(path)
         now = await _async_now(hass)
+        for facility_only in (True, False):
+            try:
+                text = await client.async_get_facility_data(path, facility_only=facility_only)
+                return await hass.async_add_executor_job(parse_facility_data, text, path, now)
+            except SkidsparNotFoundError:
+                raise
+            except (SkidsparError, SkidsparParseError) as err:
+                LOGGER.debug("%s: .data (light=%s) not usable: %r", path, facility_only, err)
+        html = await client.async_get_facility(path)
         return await hass.async_add_executor_job(parse_facility, html, path, now)
     except SkidsparNotFoundError as err:
         raise FlowError("not_found") from err

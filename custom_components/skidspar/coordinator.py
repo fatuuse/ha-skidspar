@@ -85,6 +85,14 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
     @callback
     def async_setup_schedule(self) -> CALLBACK_TYPE:
         """Check every quarter hour whether the facility page is due."""
+        LOGGER.debug(
+            "%s: schedule started (window %02d-%02d, every %d min, checked every %d min)",
+            self.facility_path,
+            self.active_start,
+            self.active_end,
+            self.scan_interval_min,
+            SCHEDULE_STEP_MIN,
+        )
         return async_track_time_change(
             self.hass,
             self._async_tick,

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2 - 2026-12-11
+
+### Added
+- Debug line `schedule started` when the quarter-hour check is registered, to make it visible that the schedule runs.
+
+### Changed
+- The config flow loads the facility through the light `.data` response first (about 77 kB instead of the 328 kB HTML page), with the same fallbacks as the coordinator.
+
 ## 0.1.1 - 2026-12-07
 
 ### Fixed
