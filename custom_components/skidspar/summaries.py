@@ -10,6 +10,8 @@ from typing import Final
 from .const import (
     DORMANT_AFTER_DAYS,
     DORMANT_INTERVAL_MIN,
+    MAX_SCAN_INTERVAL_H,
+    MIN_SCAN_INTERVAL_H,
     QUIET_AFTER_HOURS,
     QUIET_INTERVAL_MIN,
 )
@@ -28,6 +30,11 @@ def missing_trails(facility: Facility, selected: Iterable[int]) -> list[int]:
     """Return selected trail ids that are no longer listed on the facility page."""
     present = {trail.trail_id for trail in facility.trails}
     return sorted(trail_id for trail_id in selected if trail_id not in present)
+
+
+def interval_hours(minutes: int) -> int:
+    """Return a stored interval in minutes as whole hours for the options slider."""
+    return min(MAX_SCAN_INTERVAL_H, max(MIN_SCAN_INTERVAL_H, round(minutes / 60)))
 
 
 def _has_activity_since(facility: Facility, limit: datetime) -> bool:
@@ -209,7 +216,7 @@ def bus_event_data(
         "facility_path": facility.path,
         "facility_id": facility.facility_id,
         "trail_id": event.trail_id,
-        "trail_name": trail.name if trail else None,
+        "trail_name": trail.display_name if trail else None,
         **event.attributes,
     }
 

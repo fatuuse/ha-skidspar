@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 import html as html_lib
-import json
 import re
 from typing import Final
 from urllib.parse import urlsplit
@@ -313,12 +312,3 @@ def _facility_from_root(root: dict[str, JsonValue], path: str, now: datetime) ->
         news=_str(raw.get("notice")),
         reports=reports,
     )
-
-
-def debug_page_data(text: str) -> str:
-    """Return decoded page (HTML) or ``.data`` text as JSON for troubleshooting."""
-    try:
-        root = decode_text(text) if text.lstrip().startswith("[") else decode_page(text)
-        return json.dumps(root, ensure_ascii=False, indent=2, default=str)
-    except TurboStreamError as err:
-        return json.dumps({"error": str(err)})

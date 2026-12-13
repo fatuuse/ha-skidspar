@@ -64,7 +64,7 @@ class SkidsparTrailEntity(CoordinatorEntity[SkidsparCoordinator]):
         self._attr_unique_id = f"trail_{trail_id}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"trail_{trail_id}")},
-            name=f"{facility.name} {trail.name}",
+            name=f"{facility.name} {trail.display_name}",
             manufacturer=MANUFACTURER,
             model="Skidspår",
             entry_type=DeviceEntryType.SERVICE,
