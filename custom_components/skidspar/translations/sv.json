@@ -42,13 +42,6 @@
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Inställningar för Skidspår",
-        "menu_options": {
-          "settings": "Inställningar",
-          "debug": "Spara råa sidor för felsökning"
-        }
-      },
       "settings": {
         "title": "Inställningar",
         "data": {
@@ -58,7 +51,7 @@
           "active_end": "Aktiv till (timme)"
         },
         "data_description": {
-          "scan_interval": "Minuter mellan uppdateringar, i steg om 15. Varje uppdatering är ett anrop.",
+          "scan_interval": "Timmar mellan uppdateringar. Varje uppdatering är ett anrop.",
           "active_start": "Spåren uppdateras från den här timmen.",
           "active_end": "Sista uppdateringen sker den här timmen."
         }
@@ -71,8 +64,7 @@
     "abort": {
       "cannot_connect": "Kunde inte nå skidspar.se.",
       "not_found": "Anläggningens sida hittades inte.",
-      "invalid_page": "Sidan såg inte ut som en anläggningssida på skidspar.se.",
-      "debug_saved": "Sparade {files} i {folder}."
+      "invalid_page": "Sidan såg inte ut som en anläggningssida på skidspar.se."
     }
   },
   "entity": {

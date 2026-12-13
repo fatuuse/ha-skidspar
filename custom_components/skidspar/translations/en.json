@@ -42,13 +42,6 @@
   },
   "options": {
     "step": {
-      "init": {
-        "title": "Skidspår options",
-        "menu_options": {
-          "settings": "Settings",
-          "debug": "Save raw pages for troubleshooting"
-        }
-      },
       "settings": {
         "title": "Settings",
         "data": {
@@ -58,7 +51,7 @@
           "active_end": "Active until (hour)"
         },
         "data_description": {
-          "scan_interval": "Minutes between updates, in steps of 15. Each update is one request.",
+          "scan_interval": "Hours between updates. Each update is one request.",
           "active_start": "Trails are updated from this hour.",
           "active_end": "Last update at this hour."
         }
@@ -71,8 +64,7 @@
     "abort": {
       "cannot_connect": "Could not reach skidspar.se.",
       "not_found": "The facility page was not found.",
-      "invalid_page": "The page did not look like a skidspar.se facility page.",
-      "debug_saved": "Saved {files} to {folder}."
+      "invalid_page": "The page did not look like a skidspar.se facility page."
     }
   },
   "entity": {
