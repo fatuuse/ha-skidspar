@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -49,17 +48,15 @@ from .const import (
     DOMAIN,
     EXAMPLE_URL,
     LOGGER,
-    MAX_SCAN_INTERVAL_MIN,
+    MAX_SCAN_INTERVAL_H,
     MAX_SEARCH_RESULTS,
-    MIN_SCAN_INTERVAL_MIN,
-    SCHEDULE_STEP_MIN,
+    MIN_SCAN_INTERVAL_H,
     SITE_TIMEZONE,
 )
 from .models import Facility, SearchResult, Trail
 from .parser import (
     InvalidFacilityUrlError,
     SkidsparParseError,
-    debug_page_data,
     looks_like_url,
     normalize_facility_path,
     parse_facility,
@@ -67,6 +64,7 @@ from .parser import (
     parse_search,
     parse_search_data,
 )
+from .summaries import interval_hours
 
 
 class FlowError(Exception):
@@ -107,9 +105,7 @@ async def async_load_facility(hass: HomeAssistant, path: str) -> Facility:
 
 
 def _trail_label(trail: Trail) -> str:
-    label = trail.name
-    if trail.length_km is not None and not label.endswith("km"):
-        label = f"{label} ({trail.length_km:g} km)".replace(".", ",")
+    label = trail.display_name
     return label if trail.active else f"{label} (inaktivt)"
 
 
@@ -129,7 +125,7 @@ def _trail_selector(facility: Facility) -> SelectSelector:
 def _hour_selector() -> NumberSelector:
     return NumberSelector(
         NumberSelectorConfig(
-            min=0, max=24, step=1, unit_of_measurement="h", mode=NumberSelectorMode.BOX
+            min=0, max=24, step=1, unit_of_measurement="h", mode=NumberSelectorMode.SLIDER
         )
     )
 
@@ -137,11 +133,11 @@ def _hour_selector() -> NumberSelector:
 def _interval_selector() -> NumberSelector:
     return NumberSelector(
         NumberSelectorConfig(
-            min=MIN_SCAN_INTERVAL_MIN,
-            max=MAX_SCAN_INTERVAL_MIN,
-            step=SCHEDULE_STEP_MIN,
-            unit_of_measurement="min",
-            mode=NumberSelectorMode.BOX,
+            min=MIN_SCAN_INTERVAL_H,
+            max=MAX_SCAN_INTERVAL_H,
+            step=1,
+            unit_of_measurement="h",
+            mode=NumberSelectorMode.SLIDER,
         )
     )
 
@@ -280,11 +276,11 @@ class SkidsparConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SkidsparOptionsFlow(OptionsFlowWithReload):
-    """Options: trails, interval and a debug dump."""
+    """Options: trails, interval and active hours."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Show the options menu."""
-        return self.async_show_menu(step_id="init", menu_options=["settings", "debug"])
+        """Go straight to the settings."""
+        return await self.async_step_settings()
 
     async def async_step_settings(
         self, user_input: dict[str, Any] | None = None
@@ -307,7 +303,7 @@ class SkidsparOptionsFlow(OptionsFlowWithReload):
                 return self.async_create_entry(
                     data={
                         CONF_TRAILS: user_input[CONF_TRAILS],
-                        CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
+                        CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]) * 60,
                         CONF_ACTIVE_START: start,
                         CONF_ACTIVE_END: end,
                     }
@@ -324,8 +320,8 @@ class SkidsparOptionsFlow(OptionsFlowWithReload):
         )
         suggested = user_input or {
             CONF_TRAILS: current,
-            CONF_SCAN_INTERVAL: self.config_entry.options.get(
-                CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN
+            CONF_SCAN_INTERVAL: interval_hours(
+                int(self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL_MIN))
             ),
             CONF_ACTIVE_START: self.config_entry.options.get(
                 CONF_ACTIVE_START, DEFAULT_ACTIVE_START
@@ -337,41 +333,3 @@ class SkidsparOptionsFlow(OptionsFlowWithReload):
             data_schema=self.add_suggested_values_to_schema(schema, suggested),
             errors=errors,
         )
-
-    async def async_step_debug(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Save the raw pages to the config folder for troubleshooting."""
-        path: str = self.config_entry.data[CONF_FACILITY_PATH]
-        client = SkidsparClient(async_get_clientsession(self.hass))
-        pages: dict[str, str] = {}
-        try:
-            pages["facility.html"] = await client.async_get_facility(path)
-        except (SkidsparConnectionError, SkidsparNotFoundError):
-            return self.async_abort(reason="cannot_connect")
-        try:
-            pages["facility_light.data"] = await client.async_get_facility_data(path)
-            pages["facility.data"] = await client.async_get_facility_data(path, facility_only=False)
-        except (SkidsparConnectionError, SkidsparNotFoundError):
-            LOGGER.debug("%s: .data could not be fetched for the debug dump", path)
-        pages["facility_data.json"] = await self.hass.async_add_executor_job(
-            debug_page_data, pages.get("facility_light.data", pages["facility.html"])
-        )
-
-        folder = Path(self.hass.config.path("skidspar_debug"))
-        slug = path.strip("/").replace("/", "_")
-        written = await self.hass.async_add_executor_job(_write_debug_files, folder, slug, pages)
-        LOGGER.debug("Wrote %d debug files to %s", len(written), folder)
-        return self.async_abort(
-            reason="debug_saved",
-            description_placeholders={"folder": str(folder), "files": ", ".join(written)},
-        )
-
-
-def _write_debug_files(folder: Path, slug: str, pages: dict[str, str]) -> list[str]:
-    """Write pages to disk (runs in the executor)."""
-    folder.mkdir(parents=True, exist_ok=True)
-    names: list[str] = []
-    for kind, text in pages.items():
-        name = f"{slug}_{kind}"
-        (folder / name).write_text(text, encoding="utf-8")
-        names.append(name)
-    return names

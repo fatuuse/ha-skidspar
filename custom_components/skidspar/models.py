@@ -53,6 +53,16 @@ class Trail:
     track_fee: bool | None = None
 
     @property
+    def display_name(self) -> str:
+        """Return the name with the length, so trails with similar names can be told apart."""
+        if self.length_km is None:
+            return self.name
+        length = f"{self.length_km:g}".replace(".", ",")
+        if length in self.name.replace(".", ","):
+            return self.name
+        return f"{self.name} ({length} km)"
+
+    @property
     def last_groomed(self) -> datetime | None:
         """Return the latest grooming time for any style."""
         times = [t for t in (self.last_groomed_classic, self.last_groomed_skate) if t]

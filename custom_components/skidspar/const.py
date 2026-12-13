@@ -12,7 +12,7 @@ BASE_URL: Final = "https://www.skidspar.se"
 EXAMPLE_URL: Final = f"{BASE_URL}/stockholm/nacka/hellasgarden"
 SITE_TIMEZONE: Final = "Europe/Stockholm"
 REQUEST_TIMEOUT: Final = 20
-USER_AGENT: Final = "HomeAssistant-Skidspar/0.1.2"
+USER_AGENT: Final = "HomeAssistant-Skidspar/0.1.3"
 
 CONF_FACILITY_PATH: Final = "facility_path"
 CONF_FACILITY_NAME: Final = "facility_name"
@@ -25,9 +25,9 @@ CONF_ACTIVE_END: Final = "active_end"
 
 # One request per refresh: the facility page holds every trail and the reports.
 # Every hour between 06:00 and 22:00 by default.
-DEFAULT_SCAN_INTERVAL_MIN: Final = 60
-MIN_SCAN_INTERVAL_MIN: Final = 15
-MAX_SCAN_INTERVAL_MIN: Final = 240
+DEFAULT_SCAN_INTERVAL_MIN: Final = 360
+MIN_SCAN_INTERVAL_H: Final = 1
+MAX_SCAN_INTERVAL_H: Final = 18
 SCHEDULE_STEP_MIN: Final = 15
 # Quiet spell: with nothing groomed or reported for this many hours, the facility
 # is fetched at most this often (the normal interval resumes when something happens).

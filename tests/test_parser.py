@@ -13,7 +13,6 @@ from custom_components.skidspar.parser import (
     InvalidFacilityUrlError,
     SkidsparParseError,
     _parse_trail,
-    debug_page_data,
     looks_like_url,
     normalize_facility_path,
     parse_facility,
@@ -164,13 +163,6 @@ def test_parse_timestamp(value: str | None, expected: datetime | None) -> None:
     assert parse_timestamp(value, NOW) == expected
 
 
-def test_debug_page_data() -> None:
-    """The debug dump is valid JSON, also for pages without data."""
-    data = json.loads(debug_page_data(load_fixture("facility_quiet.html")))
-    assert data["loaderData"]
-    assert "error" in json.loads(debug_page_data(load_fixture("not_a_facility.html")))
-
-
 @pytest.mark.parametrize("name", ["facility_quiet", "facility_groomed"])
 def test_data_response_matches_page(name: str) -> None:
     """The ``.data`` response parses to the same facility as the HTML page."""
@@ -184,12 +176,6 @@ def test_parse_facility_data_invalid() -> None:
     for text in ("", "not json", "[]", '[{"_1":2},"a","b"]'):
         with pytest.raises(SkidsparParseError):
             parse_facility_data(text, PATH, NOW)
-
-
-def test_debug_page_data_accepts_data_text() -> None:
-    """The debug dump handles ``.data`` text as well as HTML."""
-    data = json.loads(debug_page_data(load_fixture("facility_quiet.data")))
-    assert "routes/_layout_base.$county.$municipality._index.$facility" in data
 
 
 def _encode_stream(obj: object) -> str:

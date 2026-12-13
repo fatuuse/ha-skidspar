@@ -82,7 +82,3 @@ class SkidsparClient:
         """
         query = f"?_routes={quote(FACILITY_ROUTE, safe='')}" if facility_only else ""
         return await self._get(f"{path}.data{query}")
-
-    async def async_get_reports(self, path: str) -> str:
-        """Return the HTML of a facility report page (used for debug dumps)."""
-        return await self._get(f"{path}/rapporter")
