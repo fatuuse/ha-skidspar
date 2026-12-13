@@ -14,6 +14,10 @@ test = [
     "pytest-asyncio",
     "ruff",
 ]
+test-ha = [
+    "beautifulsoup4>=4.12.0",
+    "pytest-homeassistant-custom-component",
+]
 
 [tool.uv]
 package = false
@@ -32,6 +36,7 @@ ignore = ["D203", "D213", "PLR0913", "PLR2004", "TRY003", "D105", "D107", "RUF00
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["D103", "ANN401", "PLR2004", "FBT"]
+"tests_ha/*" = ["D103", "ANN401", "PLR2004", "FBT", "SLF001"]
 
 [tool.ruff.lint.isort]
 force-sort-within-sections = true
@@ -43,5 +48,5 @@ convention = "google"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = [".", "tests"]
 asyncio_mode = "auto"
