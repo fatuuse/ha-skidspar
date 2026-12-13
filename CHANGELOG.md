@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.3 - 2026-12-13
+
+### Changed
+- Trail devices and the `trail_name` in the bus event include the length, e.g. `Konstsnöspår (2,5 km)`, so trails with similar names can be told apart. Entity IDs are unchanged.
+- The update interval and the active hours in the options are sliders (1–18 h; 0–24 h).
+- Default update interval is 6 hours (06:00, 12:00 and 18:00 within the active hours). Entries without saved options use the new default.
+
+### Removed
+- The options menu entry *Save raw pages for troubleshooting* (use the diagnostics download and debug logging instead). The options now open directly on the settings.
+
+### Added
+- The event entities have a `url` attribute with the link to the facility or trail page on skidspar.se.
+
 ## 0.1.2 - 2026-12-11
 
 ### Added

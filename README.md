@@ -34,7 +34,7 @@ Events skickas inte vid omstart, bara när något ändras mellan två uppdaterin
 
 ## Uppdatering
 
-En gång i timmen mellan 06:00 och 22:00 som standard, första hämtningen 06:00 och sista 22:00. Intervall (15–240 minuter) och timmar ändras i Alternativ. Home Assistant hämtar också vid start.
+Var sjätte timme som standard (06:00, 12:00 och 18:00, mellan 06:00 och 22:00). Intervall (1–18 timmar) och timmar ändras i Alternativ. Home Assistant hämtar också vid start.
 
 **Lugna perioder:** har inget spår spårats och ingen rapport skrivits på 48 timmar hämtas anläggningen högst var tredje timme. Det vanliga intervallet gäller igen så fort något nytt syns.
 
@@ -60,7 +60,7 @@ Vid varje upptäckt ändring skickas även eventet `skidspar_update` (förutom e
 |---|---|
 | `change` | `groomed`, `status_changed` eller `new_report` |
 | `facility`, `facility_path`, `facility_id` | anläggningen |
-| `trail_id`, `trail_name` | spåret (tomma för `new_report`) |
+| `trail_id`, `trail_name` | spåret, med längd i namnet, t.ex. `Konstsnöspår (2,5 km)` (tomma för `new_report`) |
 | `last_groomed`, `last_groomed_classic`, `last_groomed_skate` | vid `groomed` |
 | `classic_quality`, `skate_quality`, `previous_…` | vid `status_changed` |
 | `report_id`, `created`, `comment`, `grade`, `by_admin`, `new_reports` | vid `new_report` |
@@ -70,7 +70,6 @@ Skickas inte vid omstart eller första hämtningen. Rapportförfattarnas namn ta
 ## Felsökning
 
 - **Diagnostik**: Enheter och tjänster → Skidspår → ⋮ → Ladda ner diagnostik.
-- **Råa sidor**: Alternativ → *Spara råa sidor för felsökning* sparar sidans HTML, `.data`-svaret och den avkodade datan i `config/skidspar_debug/`. Kontrollera filerna innan du delar dem, eftersom rapporter kan innehålla namn.
 - **Debug-loggning**:
   ```yaml
   logger:
