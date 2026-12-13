@@ -134,7 +134,7 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
 
     @callback
     def _async_tick(self, now: datetime) -> None:
-        local = dt_util.as_timezone(now, self._site_tz)
+        local = now.astimezone(self._site_tz)
         dormant = self.dormant
         quiet = self.quiet
         if not should_refresh(
