@@ -18,6 +18,7 @@ from custom_components.skidspar.models import (
 from custom_components.skidspar.summaries import (
     bus_event_data,
     detect_changes,
+    interval_hours,
     is_dormant,
     is_quiet,
     keep_stable_times,
@@ -256,7 +257,7 @@ def test_bus_event_data_for_trail_and_facility() -> None:
         "facility_path": "/a/b/c",
         "facility_id": 1,
         "trail_id": 1,
-        "trail_name": "Spår 1",
+        "trail_name": "Spår 1 (5 km)",
         "last_groomed": "2026-12-06T07:00:00+01:00",
     }
     report = ChangeEvent(ChangeType.NEW_REPORT, None, {"comment": "Fint", "new_reports": 1})
@@ -265,3 +266,12 @@ def test_bus_event_data_for_trail_and_facility() -> None:
     assert data["trail_name"] is None
     assert data["comment"] == "Fint"
     assert "author" not in data
+
+
+@pytest.mark.parametrize(
+    ("minutes", "hours"),
+    [(15, 1), (60, 1), (90, 2), (360, 6), (1080, 18), (5000, 18)],
+)
+def test_interval_hours_is_clamped(minutes: int, hours: int) -> None:
+    """Stored minutes map to whole hours between 1 and 18."""
+    assert interval_hours(minutes) == hours
