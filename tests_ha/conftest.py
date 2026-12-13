@@ -75,7 +75,8 @@ def setup_entry(hass: HomeAssistant) -> Callable[[MockConfigEntry], Awaitable[No
     """Return a function that adds a config entry and sets it up."""
 
     async def _setup(entry: MockConfigEntry) -> None:
-        entry.add_to_hass(hass)
+        if hass.config_entries.async_get_entry(entry.entry_id) is None:
+            entry.add_to_hass(hass)
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 
