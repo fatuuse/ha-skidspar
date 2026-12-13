@@ -75,6 +75,7 @@ async def test_unknown_selected_trail_creates_a_repair(
     hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
 ) -> None:
     """A selected trail that is gone from the site raises a repair issue."""
+    mock_entry.add_to_hass(hass)
     hass.config_entries.async_update_entry(
         mock_entry, options={**mock_entry.options, CONF_TRAILS: ["101", "999"]}
     )
