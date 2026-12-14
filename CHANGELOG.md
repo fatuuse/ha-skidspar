@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.6 - 2026-12-14
+
+### Changed
+- Version bump, no code changes.
+
+## 0.1.5 - 2026-12-13
+
+### Fixed
+- The quarter-hour schedule crashed on every tick (`dt_util.as_timezone` does not exist), so no scheduled updates ran.
+- Debug log says `light=` instead of `facility_only=`.
+
+### Added
+- New reports now carry which trails they concern (`report_trail_ids`, `report_trail_names`) and, for a single trail, its ratings.
+- `quality_scale.yaml` with a self-assessment against the Integration Quality Scale.
+- Release workflow creates the tag, builds the zip and publishes the release; a second workflow deletes the tag when a release is deleted.
+
+## 0.1.4 - 2026-12-13
+
+### Added
+- Home Assistant tests in `tests_ha/` (setup, schedule, coordinator, repairs, bus events, refresh button, config and options flow, diagnostics) and a `pytest-ha` CI job.
+
 ## 0.1.3 - 2026-12-13
 
 ### Changed
