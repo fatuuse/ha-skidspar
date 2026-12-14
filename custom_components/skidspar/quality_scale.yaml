@@ -1,0 +1,94 @@
+# Integration Quality Scale status (self-assessed, not reviewed by Home Assistant).
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: The integration has no actions.
+  appropriate-polling: done
+  brands:
+    status: todo
+    comment: Icon is in custom_components/skidspar/brand/; the location HACS expects is unverified.
+  common-modules: done
+  config-flow-test-coverage:
+    status: todo
+    comment: Config flow coverage is about 88 %, 100 % is required.
+  config-flow: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: The integration has no actions.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions:
+    status: todo
+    comment: README has no removal section.
+  entity-event-setup:
+    status: exempt
+    comment: Entities read coordinator data and subscribe to nothing themselves.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+  # Silver
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters: done
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: The site needs no sign-in.
+  test-coverage:
+    status: todo
+    comment: Total coverage is about 82 %, 95 % is required.
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: Facilities are chosen by search, they cannot be discovered.
+  discovery-update-info:
+    status: exempt
+    comment: Nothing is discovered.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices:
+    status: exempt
+    comment: The integration reads a web site, not devices.
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases:
+    status: todo
+    comment: Examples exist in examples/, but README has no use-case section.
+  dynamic-devices:
+    status: exempt
+    comment: The user picks the trails; new trails are not added automatically.
+  entity-category:
+    status: todo
+    comment: Not reviewed, for example the last fetched sensor.
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: todo
+    comment: Not reviewed.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow:
+    status: todo
+    comment: Only an options flow exists.
+  repair-issues: done
+  stale-devices: done
+  # Platinum
+  async-dependency:
+    status: todo
+    comment: BeautifulSoup is synchronous and runs in the executor.
+  inject-websession: done
+  strict-typing:
+    status: todo
+    comment: mypy strict runs on the pure modules only, not api.py or the HA modules.

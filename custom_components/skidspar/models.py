@@ -70,6 +70,15 @@ class Trail:
 
 
 @dataclass(frozen=True, slots=True)
+class TrackReport:
+    """A rating given for one trail in a report. 0 on the site means "no rating"."""
+
+    trail_id: int
+    classic_rating: int | None
+    skate_rating: int | None
+
+
+@dataclass(frozen=True, slots=True)
 class Report:
     """A report (comment) on the facility. The author's name is not kept."""
 
@@ -79,6 +88,9 @@ class Report:
     grade: int | None
     by_admin: bool
     likes: int | None
+    track_reports: tuple[TrackReport, ...] = ()
+    unverified: bool = False
+    automated: bool = False
 
 
 @dataclass(frozen=True, slots=True)

@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup, Tag
 
 from .dates import normalize_text, parse_swedish_datetime
-from .models import Facility, Report, SearchResult, Trail
+from .models import Facility, Report, SearchResult, TrackReport, Trail
 from .turbo_stream import (
     JsonValue,
     TurboStreamError,
@@ -248,6 +248,21 @@ def _parse_trail(raw: dict[str, JsonValue], now: datetime) -> Trail | None:
     )
 
 
+def _parse_track_reports(value: JsonValue) -> tuple[TrackReport, ...]:
+    items = value if isinstance(value, list) else []
+    result: list[TrackReport] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        trail_id = _int(item.get("trackid"))
+        if trail_id is None:
+            continue
+        classic = _int(item.get("classicTrackRating")) or None
+        skate = _int(item.get("skateTrackRating")) or None
+        result.append(TrackReport(trail_id, classic, skate))
+    return tuple(result)
+
+
 def _parse_report(raw: dict[str, JsonValue], now: datetime) -> Report | None:
     report_id = _int(raw.get("id"))
     if report_id is None:
@@ -259,6 +274,9 @@ def _parse_report(raw: dict[str, JsonValue], now: datetime) -> Report | None:
         grade=_int(raw.get("grade")),
         by_admin=raw.get("commentByAdmin") is True,
         likes=_int(raw.get("numLikes")),
+        track_reports=_parse_track_reports(raw.get("trackReports")),
+        unverified=raw.get("unverified") is True,
+        automated=raw.get("automated") is True,
     )
 
 

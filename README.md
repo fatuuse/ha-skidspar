@@ -64,6 +64,8 @@ Vid varje upptäckt ändring skickas även eventet `skidspar_update` (förutom e
 | `last_groomed`, `last_groomed_classic`, `last_groomed_skate` | vid `groomed` |
 | `classic_quality`, `skate_quality`, `previous_…` | vid `status_changed` |
 | `report_id`, `created`, `comment`, `grade`, `by_admin`, `new_reports` | vid `new_report` |
+| `report_trail_ids`, `report_trail_names` | spåren rapporten gäller (om användaren angett spår) |
+| `report_classic_rating`, `report_skate_rating` | betyg 1–5, bara om rapporten gäller exakt ett spår |
 
 Skickas inte vid omstart eller första hämtningen. Rapportförfattarnas namn tas aldrig med.
 

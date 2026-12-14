@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -13,6 +14,7 @@ from custom_components.skidspar.models import (
     Facility,
     Report,
     SkidsparData,
+    TrackReport,
     Trail,
 )
 from custom_components.skidspar.summaries import (
@@ -144,7 +146,21 @@ def test_report_attributes_have_no_author() -> None:
         "comment": "Hej",
         "grade": 4,
         "by_admin": 1,
+        "report_trail_ids": None,
     }
+
+
+def test_report_attributes_with_track_reports() -> None:
+    """A report about one trail carries its ratings, several trails only the ids."""
+    one = replace(_report(3), track_reports=(TrackReport(7, 3, None),))
+    attrs = report_attributes(one)
+    assert attrs["report_trail_ids"] == "7"
+    assert attrs["report_classic_rating"] == 3
+    assert attrs["report_skate_rating"] is None
+    two = replace(_report(3), track_reports=(TrackReport(7, 3, None), TrackReport(8, 2, 2)))
+    attrs = report_attributes(two)
+    assert attrs["report_trail_ids"] == "7,8"
+    assert "report_classic_rating" not in attrs
 
 
 def test_truncate_state() -> None:
@@ -266,6 +282,9 @@ def test_bus_event_data_for_trail_and_facility() -> None:
     assert data["trail_name"] is None
     assert data["comment"] == "Fint"
     assert "author" not in data
+    assert "report_trail_names" not in data
+    about = ChangeEvent(ChangeType.NEW_REPORT, None, {"report_trail_ids": "1,99"})
+    assert bus_event_data(about, facility, {1: trail})["report_trail_names"] == "Spår 1 (5 km)"
 
 
 @pytest.mark.parametrize(
