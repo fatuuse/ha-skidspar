@@ -9,9 +9,11 @@ from zoneinfo import ZoneInfo
 from conftest import load_fixture
 import pytest
 
+from custom_components.skidspar.models import TrackReport
 from custom_components.skidspar.parser import (
     InvalidFacilityUrlError,
     SkidsparParseError,
+    _parse_report,
     _parse_trail,
     looks_like_url,
     normalize_facility_path,
@@ -283,3 +285,30 @@ def test_trail_groomed_time(text: str, age: int | None, expected_hours: int | No
         assert trail.last_groomed_classic == datetime(2026, 12, 6, 11, 0, tzinfo=TZ)
     else:
         assert trail.last_groomed_classic is None
+
+
+def test_track_reports_are_parsed() -> None:
+    """A rating of 0 means "no rating"; flags default to false."""
+    raw = {
+        "id": 5,
+        "comment": "Fint",
+        "unverified": True,
+        "trackReports": [
+            {
+                "trackid": 7693,
+                "classicTrackRating": 3,
+                "classicTrackStatus": 1,
+                "skateTrackRating": 0,
+            },
+            {"classicTrackRating": 2},
+            "skräp",
+        ],
+    }
+    report = _parse_report(raw, NOW)
+    assert report is not None
+    assert report.track_reports == (TrackReport(7693, 3, None),)
+    assert report.unverified is True
+    assert report.automated is False
+    plain = _parse_report({"id": 6}, NOW)
+    assert plain is not None
+    assert plain.track_reports == ()
