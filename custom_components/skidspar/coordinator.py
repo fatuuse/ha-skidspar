@@ -205,15 +205,13 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
                 raise self._not_found(err) from err
             except (SkidsparError, SkidsparParseError) as err:
                 LOGGER.debug(
-                    "%s: .data (facility_only=%s) not usable: %r",
+                    "%s: .data (light=%s) not usable: %r",
                     self.facility_path,
                     facility_only,
                     err,
                 )
             else:
-                LOGGER.debug(
-                    "%s: parsed .data (facility_only=%s)", self.facility_path, facility_only
-                )
+                LOGGER.debug("%s: parsed .data (light=%s)", self.facility_path, facility_only)
                 self._delete_issue("facility_not_found")
                 self._delete_issue("invalid_page")
                 return facility

@@ -96,7 +96,17 @@ def report_attributes(report: Report) -> dict[str, str | int | float | None]:
         "comment": report.comment,
         "grade": report.grade,
         "by_admin": int(report.by_admin),
+        "report_trail_ids": ",".join(str(tr.trail_id) for tr in report.track_reports) or None,
+        **_single_rating(report),
     }
+
+
+def _single_rating(report: Report) -> dict[str, str | int | float | None]:
+    """Return the ratings of a report that concerns exactly one trail."""
+    if len(report.track_reports) != 1:
+        return {}
+    only = report.track_reports[0]
+    return {"report_classic_rating": only.classic_rating, "report_skate_rating": only.skate_rating}
 
 
 APPROXIMATE_STEP: Final = timedelta(hours=1)
@@ -210,6 +220,7 @@ def bus_event_data(
 ) -> dict[str, str | int | float | None]:
     """Return the payload of the ``skidspar_update`` bus event (no author names)."""
     trail = trails.get(event.trail_id) if event.trail_id is not None else None
+    names = _report_trail_names(event, trails)
     return {
         "change": str(event.change),
         "facility": facility.name,
@@ -218,7 +229,17 @@ def bus_event_data(
         "trail_id": event.trail_id,
         "trail_name": trail.display_name if trail else None,
         **event.attributes,
+        **({"report_trail_names": names} if names else {}),
     }
+
+
+def _report_trail_names(event: ChangeEvent, trails: Mapping[int, Trail]) -> str | None:
+    """Return the names of the trails a new report concerns."""
+    raw = event.attributes.get("report_trail_ids")
+    if event.change is not ChangeType.NEW_REPORT or not isinstance(raw, str):
+        return None
+    names = [trails[int(i)].display_name for i in raw.split(",") if int(i) in trails]
+    return ", ".join(names) or None
 
 
 def truncate_state(value: str | None, limit: int) -> str | None:
