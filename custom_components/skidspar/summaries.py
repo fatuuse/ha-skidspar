@@ -14,6 +14,8 @@ from .const import (
     MIN_SCAN_INTERVAL_H,
     QUIET_AFTER_HOURS,
     QUIET_INTERVAL_MIN,
+    TRACK_RATING_LABELS,
+    TRACK_STATUS_LABELS,
 )
 from .models import ChangeEvent, ChangeType, Facility, Report, SkidsparData, Trail
 
@@ -96,6 +98,8 @@ def report_attributes(report: Report) -> dict[str, str | int | float | None]:
         "comment": report.comment,
         "grade": report.grade,
         "by_admin": int(report.by_admin),
+        "automated": int(report.automated),
+        "unverified": int(report.unverified),
         "report_trail_ids": ",".join(str(tr.trail_id) for tr in report.track_reports) or None,
         **_single_rating(report),
     }
@@ -106,7 +110,22 @@ def _single_rating(report: Report) -> dict[str, str | int | float | None]:
     if len(report.track_reports) != 1:
         return {}
     only = report.track_reports[0]
-    return {"report_classic_rating": only.classic_rating, "report_skate_rating": only.skate_rating}
+    return {
+        "report_classic_rating": only.classic_rating,
+        "report_classic_rating_text": _rating_text(only.classic_rating),
+        "report_skate_rating": only.skate_rating,
+        "report_skate_rating_text": _rating_text(only.skate_rating),
+        "report_classic_groomed": _status_text(only.classic_status),
+        "report_skate_groomed": _status_text(only.skate_status),
+    }
+
+
+def _rating_text(value: float | None) -> str | None:
+    return TRACK_RATING_LABELS.get(value) if value is not None else None
+
+
+def _status_text(value: int | None) -> str | None:
+    return TRACK_STATUS_LABELS.get(value) if value is not None else None
 
 
 APPROXIMATE_STEP: Final = timedelta(hours=1)

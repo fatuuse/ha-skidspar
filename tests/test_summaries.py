@@ -146,17 +146,23 @@ def test_report_attributes_have_no_author() -> None:
         "comment": "Hej",
         "grade": 4,
         "by_admin": 1,
+        "automated": 0,
+        "unverified": 0,
         "report_trail_ids": None,
     }
 
 
 def test_report_attributes_with_track_reports() -> None:
     """A report about one trail carries its ratings, several trails only the ids."""
-    one = replace(_report(3), track_reports=(TrackReport(7, 3, None),))
+    one = replace(_report(3), track_reports=(TrackReport(7, 2.5, None, 3, None),))
     attrs = report_attributes(one)
     assert attrs["report_trail_ids"] == "7"
-    assert attrs["report_classic_rating"] == 3
+    assert attrs["report_classic_rating"] == 2.5
+    assert attrs["report_classic_rating_text"] == "Helt okej"
+    assert attrs["report_classic_groomed"] == "+2 dagar"
     assert attrs["report_skate_rating"] is None
+    assert attrs["report_skate_rating_text"] is None
+    assert attrs["report_skate_groomed"] is None
     two = replace(_report(3), track_reports=(TrackReport(7, 3, None), TrackReport(8, 2, 2)))
     attrs = report_attributes(two)
     assert attrs["report_trail_ids"] == "7,8"
@@ -294,3 +300,10 @@ def test_bus_event_data_for_trail_and_facility() -> None:
 def test_interval_hours_is_clamped(minutes: int, hours: int) -> None:
     """Stored minutes map to whole hours between 1 and 18."""
     assert interval_hours(minutes) == hours
+
+
+def test_report_flags_are_in_the_attributes() -> None:
+    """Automated and unverified reports can be told apart in automations."""
+    attrs = report_attributes(replace(_report(4), automated=True, unverified=True))
+    assert attrs["automated"] == 1
+    assert attrs["unverified"] == 1

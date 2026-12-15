@@ -65,7 +65,10 @@ Vid varje upptäckt ändring skickas även eventet `skidspar_update` (förutom e
 | `classic_quality`, `skate_quality`, `previous_…` | vid `status_changed` |
 | `report_id`, `created`, `comment`, `grade`, `by_admin`, `new_reports` | vid `new_report` |
 | `report_trail_ids`, `report_trail_names` | spåren rapporten gäller (om användaren angett spår) |
-| `report_classic_rating`, `report_skate_rating` | betyg 1–5, bara om rapporten gäller exakt ett spår |
+| `report_classic_rating`, `report_skate_rating` | betyg 0,5–5, bara om rapporten gäller exakt ett spår |
+| `report_classic_rating_text`, `report_skate_rating_text` | betyget i ord, t.ex. `Helt okej` |
+| `report_classic_groomed`, `report_skate_groomed` | när spåret enligt den som rapporterar senast spårades: `Nyspårat`, `Igår`, `+2 dagar`, `+4 dagar` eller `+7 dagar` |
+| `automated`, `unverified` | 1 för automatiska rapporter (t.ex. öppet/stängt-meddelanden) respektive overifierade rapporter |
 
 Skickas inte vid omstart eller första hämtningen. Rapportförfattarnas namn tas aldrig med.
 

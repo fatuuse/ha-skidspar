@@ -12,7 +12,7 @@ BASE_URL: Final = "https://www.skidspar.se"
 EXAMPLE_URL: Final = f"{BASE_URL}/stockholm/nacka/hellasgarden"
 SITE_TIMEZONE: Final = "Europe/Stockholm"
 REQUEST_TIMEOUT: Final = 20
-USER_AGENT: Final = "HomeAssistant-Skidspar/0.1.6"
+USER_AGENT: Final = "HomeAssistant-Skidspar/0.2.0"
 
 CONF_FACILITY_PATH: Final = "facility_path"
 CONF_FACILITY_NAME: Final = "facility_name"
@@ -53,3 +53,25 @@ STATE_MAX_LENGTH: Final = 255
 
 # A broad search ("ing") can match hundreds of facilities; the list stays usable.
 MAX_SEARCH_RESULTS: Final = 50
+
+# Labels the site shows in its report dialog (checked against its own scripts).
+# Status is "last groomed" as stated by the person reporting.
+TRACK_STATUS_LABELS: Final[dict[int, str]] = {
+    1: "Nyspårat",
+    2: "Igår",
+    3: "+2 dagar",
+    4: "+4 dagar",
+    5: "+7 dagar",
+}
+TRACK_RATING_LABELS: Final[dict[float, str]] = {
+    0.5: "Inte bra",
+    1.0: "Dåligt",
+    1.5: "Ganska dåligt",
+    2.0: "Sådär",
+    2.5: "Helt okej",
+    3.0: "Ganska bra",
+    3.5: "Bra",
+    4.0: "Riktigt bra",
+    4.5: "Perfekt",
+    5.0: "Kan inte bli bättre",
+}

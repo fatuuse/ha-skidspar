@@ -296,8 +296,8 @@ def test_track_reports_are_parsed() -> None:
         "trackReports": [
             {
                 "trackid": 7693,
-                "classicTrackRating": 3,
-                "classicTrackStatus": 1,
+                "classicTrackRating": 2.5,
+                "classicTrackStatus": 3,
                 "skateTrackRating": 0,
             },
             {"classicTrackRating": 2},
@@ -306,7 +306,7 @@ def test_track_reports_are_parsed() -> None:
     }
     report = _parse_report(raw, NOW)
     assert report is not None
-    assert report.track_reports == (TrackReport(7693, 3, None),)
+    assert report.track_reports == (TrackReport(7693, 2.5, None, 3, None),)
     assert report.unverified is True
     assert report.automated is False
     plain = _parse_report({"id": 6}, NOW)
