@@ -1,9 +1,15 @@
 # Changelog
 
-## 0.1.6 - 2026-12-14
+## 0.2.0 - 2026-12-15
+
+### Added
+- `new_report` events now carry `automated`, `unverified`, the rating as text (`Helt okej`) and when the trail was last groomed according to the reporter (`Nyspårat`, `Igår`, …). Labels taken from the site's own report dialog.
+
+### Fixed
+- Ratings in reports per trail kept whole numbers only, so 2.5 became 2.
 
 ### Changed
-- Version bump, no code changes.
+- The debug log line for an event no longer includes the report text.
 
 ## 0.1.5 - 2026-12-13
 
