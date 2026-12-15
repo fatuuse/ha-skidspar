@@ -173,7 +173,13 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
         events = detect_changes(self.data, facility, trails)
         self._generation += 1
         for event in events:
-            LOGGER.debug("%s: event %r", self.facility_path, event)
+            LOGGER.debug(
+                "%s: event %s trail=%s (%s)",
+                self.facility_path,
+                event.change,
+                event.trail_id,
+                ", ".join(f"{k}={v}" for k, v in event.attributes.items() if k != "comment"),
+            )
             self.hass.bus.async_fire(EVENT_BUS_UPDATE, bus_event_data(event, facility, trails))
         LOGGER.debug(
             "%s: %d trails on page, %d selected, %d reports, %d events",

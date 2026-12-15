@@ -257,9 +257,17 @@ def _parse_track_reports(value: JsonValue) -> tuple[TrackReport, ...]:
         trail_id = _int(item.get("trackid"))
         if trail_id is None:
             continue
-        classic = _int(item.get("classicTrackRating")) or None
-        skate = _int(item.get("skateTrackRating")) or None
-        result.append(TrackReport(trail_id, classic, skate))
+        classic = _float(item.get("classicTrackRating")) or None
+        skate = _float(item.get("skateTrackRating")) or None
+        result.append(
+            TrackReport(
+                trail_id,
+                classic,
+                skate,
+                _int(item.get("classicTrackStatus")) or None,
+                _int(item.get("skateTrackStatus")) or None,
+            )
+        )
     return tuple(result)
 
 

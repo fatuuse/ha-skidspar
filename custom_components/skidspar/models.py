@@ -74,8 +74,10 @@ class TrackReport:
     """A rating given for one trail in a report. 0 on the site means "no rating"."""
 
     trail_id: int
-    classic_rating: int | None
-    skate_rating: int | None
+    classic_rating: float | None
+    skate_rating: float | None
+    classic_status: int | None = None
+    skate_status: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
