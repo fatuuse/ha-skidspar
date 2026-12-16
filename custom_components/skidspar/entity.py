@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.core import callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -18,6 +19,34 @@ def facility_identifier(path: str) -> str:
     return path.strip("/").replace("/", "_")
 
 
+def _facility_device_info(coordinator: SkidsparCoordinator) -> DeviceInfo:
+    """Return the DeviceInfo of the facility device."""
+    facility = coordinator.data.facility
+    return DeviceInfo(
+        identifiers={(DOMAIN, facility_identifier(facility.path))},
+        name=facility.name,
+        manufacturer=MANUFACTURER,
+        model="Anläggning",
+        entry_type=DeviceEntryType.SERVICE,
+        configuration_url=coordinator.client.url(facility.path),
+    )
+
+
+def _facility_device_id(coordinator: SkidsparCoordinator) -> str:
+    """Return the registry id of the facility device, creating it if needed."""
+    info = _facility_device_info(coordinator)
+    device = dr.async_get(coordinator.hass).async_get_or_create(
+        config_entry_id=coordinator.config_entry.entry_id,
+        identifiers=info["identifiers"],
+        name=info["name"],
+        manufacturer=info["manufacturer"],
+        model=info["model"],
+        entry_type=info["entry_type"],
+        configuration_url=info["configuration_url"],
+    )
+    return device.id
+
+
 class SkidsparFacilityEntity(CoordinatorEntity[SkidsparCoordinator]):
     """Entity attached to the facility device."""
 
@@ -29,14 +58,7 @@ class SkidsparFacilityEntity(CoordinatorEntity[SkidsparCoordinator]):
         facility = coordinator.data.facility
         ident = facility_identifier(facility.path)
         self._attr_unique_id = f"{ident}_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, ident)},
-            name=facility.name,
-            manufacturer=MANUFACTURER,
-            model="Anläggning",
-            entry_type=DeviceEntryType.SERVICE,
-            configuration_url=coordinator.client.url(facility.path),
-        )
+        self._attr_device_info = _facility_device_info(coordinator)
         self._update_from_data()
 
     def _update_from_data(self) -> None:
@@ -68,7 +90,7 @@ class SkidsparTrailEntity(CoordinatorEntity[SkidsparCoordinator]):
             manufacturer=MANUFACTURER,
             model="Skidspår",
             entry_type=DeviceEntryType.SERVICE,
-            via_device=(DOMAIN, facility_identifier(facility.path)),
+            via_device_id=_facility_device_id(coordinator),
             configuration_url=coordinator.client.url(f"{facility.path}/spar/{trail_id}"),
         )
         self._update_from_data()
