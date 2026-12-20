@@ -1,5 +1,7 @@
 {
   "name": "Skidspår",
+  "country": "SE",
   "render_readme": true,
+  "hide_default_branch": true,
   "homeassistant": "2025.8.0"
 }

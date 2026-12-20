@@ -36,7 +36,7 @@ Events skickas inte vid omstart, bara när något ändras mellan två uppdaterin
 
 Var sjätte timme som standard (06:00, 12:00 och 18:00, mellan 06:00 och 22:00). Intervall (1–18 timmar) och timmar ändras i Alternativ. Home Assistant hämtar också vid start.
 
-**Lugna perioder:** har inget spår spårats och ingen rapport skrivits på 48 timmar hämtas anläggningen högst var tredje timme. Det vanliga intervallet gäller igen så fort något nytt syns.
+**Lugna perioder:** har inget spår spårats och ingen rapport skrivits på 48 timmar hämtas anläggningen högst var tolfte timme (06:00 och 18:00 med standardtider). Det vanliga intervallet gäller igen så fort något nytt syns.
 
 **Lågsäsong:** har inget spår spårats och ingen rapport skrivits på 14 dagar hämtas anläggningen bara en gång per dygn (vid starttimmen). Så fort något nytt syns gäller det vanliga intervallet igen. Knappen *Uppdatera nu* fungerar alltid.
 
