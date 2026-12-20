@@ -259,10 +259,10 @@ def test_is_quiet_after_two_days_without_activity() -> None:
 
 @pytest.mark.parametrize(
     ("hour", "interval", "expected"),
-    [(6, 60, True), (7, 60, False), (8, 60, False), (9, 60, True), (12, 60, True), (7, 240, False)],
+    [(6, 60, True), (9, 60, False), (12, 60, False), (18, 60, True), (7, 240, False)],
 )
 def test_should_refresh_quiet_spell(hour: int, interval: int, expected: bool) -> None:
-    """After a quiet spell the interval is at least three hours."""
+    """After a quiet spell the interval is at least twelve hours (06:00 and 18:00)."""
     now = datetime(2026, 12, 6, hour, 0, tzinfo=TZ)
     assert should_refresh(now, 6, 22, interval, quiet=True) is expected
 

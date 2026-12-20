@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1 - 2026-12-20
+
+### Changed
+- Quiet spell now fetches at most every 12 hours (was 3): 06:00 and 18:00 with the default window.
+
+### Fixed
+- Trail devices use `via_device_id` on Home Assistant versions that support it (the old `via_device` warns and stops working in HA 2027.8); older versions keep `via_device`.
+- No longer reads `DeviceInfo` fields back as dict keys (deprecated, DeviceInfo is a dataclass in newer Home Assistant; stops working in 2027.12).
+
 ## 0.2.0 - 2026-12-15
 
 ### Added

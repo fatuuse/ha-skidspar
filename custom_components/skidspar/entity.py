@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import inspect
+from typing import Final
+
 from homeassistant.core import callback
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
@@ -13,10 +16,19 @@ from .models import Trail
 
 MANUFACTURER = "Skidspår.se"
 
+# Newer Home Assistant versions want ``via_device_id``; older ones only know ``via_device``.
+_HAS_VIA_DEVICE_ID: Final = (
+    "via_device_id" in inspect.signature(dr.DeviceRegistry.async_get_or_create).parameters
+)
+
 
 def facility_identifier(path: str) -> str:
     """Return a device/unique id fragment for a facility path."""
     return path.strip("/").replace("/", "_")
+
+
+FACILITY_MODEL: Final = "Anläggning"
+TRAIL_MODEL: Final = "Skidspår"
 
 
 def _facility_device_info(coordinator: SkidsparCoordinator) -> DeviceInfo:
@@ -26,25 +38,56 @@ def _facility_device_info(coordinator: SkidsparCoordinator) -> DeviceInfo:
         identifiers={(DOMAIN, facility_identifier(facility.path))},
         name=facility.name,
         manufacturer=MANUFACTURER,
-        model="Anläggning",
+        model=FACILITY_MODEL,
         entry_type=DeviceEntryType.SERVICE,
         configuration_url=coordinator.client.url(facility.path),
     )
 
 
 def _facility_device_id(coordinator: SkidsparCoordinator) -> str:
-    """Return the registry id of the facility device, creating it if needed."""
-    info = _facility_device_info(coordinator)
+    """Return the registry id of the facility device, creating it if needed.
+
+    Built from the same values as ``_facility_device_info`` without reading
+    the DeviceInfo back (DeviceInfo is a dataclass in newer Home Assistant).
+    """
+    facility = coordinator.data.facility
     device = dr.async_get(coordinator.hass).async_get_or_create(
         config_entry_id=coordinator.config_entry.entry_id,
-        identifiers=info["identifiers"],
-        name=info["name"],
-        manufacturer=info["manufacturer"],
-        model=info["model"],
-        entry_type=info["entry_type"],
-        configuration_url=info["configuration_url"],
+        identifiers={(DOMAIN, facility_identifier(facility.path))},
+        name=facility.name,
+        manufacturer=MANUFACTURER,
+        model=FACILITY_MODEL,
+        entry_type=DeviceEntryType.SERVICE,
+        configuration_url=coordinator.client.url(facility.path),
     )
     return device.id
+
+
+def _trail_device_info(coordinator: SkidsparCoordinator, trail: Trail) -> DeviceInfo:
+    """Return the DeviceInfo of a trail device, linked to its facility."""
+    facility = coordinator.data.facility
+    identifiers = {(DOMAIN, f"trail_{trail.trail_id}")}
+    name = f"{facility.name} {trail.display_name}"
+    url = coordinator.client.url(f"{facility.path}/spar/{trail.trail_id}")
+    if _HAS_VIA_DEVICE_ID:
+        return DeviceInfo(  # type: ignore[call-arg]
+            identifiers=identifiers,
+            name=name,
+            manufacturer=MANUFACTURER,
+            model=TRAIL_MODEL,
+            entry_type=DeviceEntryType.SERVICE,
+            configuration_url=url,
+            via_device_id=_facility_device_id(coordinator),
+        )
+    return DeviceInfo(
+        identifiers=identifiers,
+        name=name,
+        manufacturer=MANUFACTURER,
+        model=TRAIL_MODEL,
+        entry_type=DeviceEntryType.SERVICE,
+        configuration_url=url,
+        via_device=(DOMAIN, facility_identifier(facility.path)),
+    )
 
 
 class SkidsparFacilityEntity(CoordinatorEntity[SkidsparCoordinator]):
@@ -80,19 +123,10 @@ class SkidsparTrailEntity(CoordinatorEntity[SkidsparCoordinator]):
         """Initialize the entity."""
         super().__init__(coordinator)
         self._trail_id = trail_id
-        facility = coordinator.data.facility
         trail = coordinator.data.trails[trail_id]
         self._present = True
         self._attr_unique_id = f"trail_{trail_id}_{key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"trail_{trail_id}")},
-            name=f"{facility.name} {trail.display_name}",
-            manufacturer=MANUFACTURER,
-            model="Skidspår",
-            entry_type=DeviceEntryType.SERVICE,
-            via_device_id=_facility_device_id(coordinator),
-            configuration_url=coordinator.client.url(f"{facility.path}/spar/{trail_id}"),
-        )
+        self._attr_device_info = _trail_device_info(coordinator, trail)
         self._update_from_data()
 
     @property
