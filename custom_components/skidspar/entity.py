@@ -17,9 +17,10 @@ from .models import Trail
 MANUFACTURER = "Skidspår.se"
 
 # Newer Home Assistant versions want ``via_device_id``; older ones only know ``via_device``.
-_HAS_VIA_DEVICE_ID: Final = (
-    "via_device_id" in inspect.signature(dr.DeviceRegistry.async_get_or_create).parameters
-)
+# Both the registry and DeviceInfo must know the new name before it is used.
+_HAS_VIA_DEVICE_ID: Final = "via_device_id" in inspect.signature(
+    dr.DeviceRegistry.async_get_or_create
+).parameters and "via_device_id" in getattr(DeviceInfo, "__annotations__", {})
 
 
 def facility_identifier(path: str) -> str:
