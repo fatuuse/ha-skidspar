@@ -11,7 +11,7 @@ from custom_components.skidspar.api import SkidsparConnectionError, SkidsparNotF
 from custom_components.skidspar.const import CONF_TRAILS, DOMAIN
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
 Setup = Callable[[MockConfigEntry], Awaitable[None]]
 
@@ -85,3 +85,18 @@ async def test_unknown_selected_trail_creates_a_repair(
     assert mock_entry.state is ConfigEntryState.LOADED
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"trails_removed_{mock_entry.entry_id}")
     assert issue is not None
+
+
+async def test_trail_devices_are_linked_to_the_facility(
+    hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
+) -> None:
+    """Each selected trail is a device under the facility device."""
+    await setup_entry(mock_entry)
+
+    registry = dr.async_get(hass)
+    facility = registry.async_get_device(identifiers={(DOMAIN, "stockholm_varmdo_ingaro-golfbana")})
+    assert facility is not None
+    for trail_id in ("101", "102"):
+        trail = registry.async_get_device(identifiers={(DOMAIN, f"trail_{trail_id}")})
+        assert trail is not None
+        assert trail.via_device_id == facility.id

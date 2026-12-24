@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.3 - 2026-12-23
+
+### Changed
+- Version bump only, no functional changes since 0.2.2.
+
+## 0.2.2 - 2026-12-22
+
+### Fixed
+- `via_device_id` is only used when both the device registry and `DeviceInfo` support it; otherwise `via_device` is kept, so setup works on every supported Home Assistant version.
+
+### Added
+- Test that trail devices are linked to the facility device.
+
 ## 0.2.1 - 2026-12-20
 
 ### Changed
