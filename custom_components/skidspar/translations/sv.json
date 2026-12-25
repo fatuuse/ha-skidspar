@@ -33,7 +33,8 @@
       "invalid_url": "Inte en giltig länk till en anläggning på skidspar.se.",
       "no_results": "Inga anläggningar matchade sökningen.",
       "query_too_short": "Skriv minst två tecken.",
-      "no_trails_selected": "Välj minst ett spår."
+      "no_trails_selected": "Välj minst ett spår.",
+      "rate_limited": "skidspar.se bad om färre anrop. Försök igen om en stund."
     },
     "abort": {
       "already_configured": "Anläggningen är redan tillagd.",
@@ -59,44 +60,40 @@
     },
     "error": {
       "no_trails_selected": "Välj minst ett spår.",
-      "invalid_hours": "Sluttiden måste vara senare än starttiden."
+      "invalid_hours": "Start och slut måste vara olika timmar. Ett slut före starten går över midnatt."
     },
     "abort": {
       "cannot_connect": "Kunde inte nå skidspar.se.",
       "not_found": "Anläggningens sida hittades inte.",
-      "invalid_page": "Sidan såg inte ut som en anläggningssida på skidspar.se."
+      "invalid_page": "Sidan såg inte ut som en anläggningssida på skidspar.se.",
+      "rate_limited": "skidspar.se bad om färre anrop. Försök igen om en stund."
     }
   },
   "entity": {
     "sensor": {
-      "last_groomed": {
-        "name": "Senast spårat",
+      "trail_last_groomed": {
+        "name": "{trail} senast spårat",
         "state_attributes": {
           "classic": {
             "name": "Klassiskt"
           },
           "skate": {
             "name": "Skate"
-          }
-        }
-      },
-      "classic_quality": {
-        "name": "Omdöme klassiskt"
-      },
-      "skate_quality": {
-        "name": "Omdöme skate"
-      },
-      "length": {
-        "name": "Längd",
-        "state_attributes": {
+          },
+          "trail_id": {
+            "name": "Spår-id"
+          },
+          "length_km": {
+            "name": "Längd (km)"
+          },
           "active": {
             "name": "Aktivt"
           },
-          "classic": {
-            "name": "Klassiskt"
+          "classic_track": {
+            "name": "Klassiskt spår"
           },
-          "skate": {
-            "name": "Skate"
+          "skate_track": {
+            "name": "Skatespår"
           },
           "lit": {
             "name": "Belysning"
@@ -109,6 +106,29 @@
           },
           "track_fee": {
             "name": "Spåravgift"
+          },
+          "url": {
+            "name": "Länk"
+          }
+        }
+      },
+      "trail_rating": {
+        "name": "{trail} omdöme",
+        "state_attributes": {
+          "classic_rating": {
+            "name": "Omdöme klassiskt"
+          },
+          "classic_rating_text": {
+            "name": "Klassiskt"
+          },
+          "skate_rating": {
+            "name": "Omdöme skate"
+          },
+          "skate_rating_text": {
+            "name": "Skate"
+          },
+          "url": {
+            "name": "Länk"
           }
         }
       },
@@ -149,7 +169,7 @@
     },
     "event": {
       "trail_update": {
-        "name": "Spåruppdatering",
+        "name": "{trail} uppdatering",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -188,6 +208,9 @@
     },
     "refresh_failed": {
       "message": "Kunde inte uppdatera från skidspar.se: {error}"
+    },
+    "rate_limited": {
+      "message": "skidspar.se bad om färre anrop; uppdateringar pausas i cirka {minutes} min."
     }
   },
   "issues": {
@@ -202,6 +225,10 @@
     "invalid_page": {
       "title": "Skidspår: sidan kunde inte läsas",
       "description": "Sidan {path} på skidspar.se kunde inte läsas: {error}. Sajten kan ha ändrats. Spara råa sidor från integrationens alternativ och rapportera problemet."
+    },
+    "new_trails": {
+      "title": "Nytt spår på {facility}",
+      "description": "Nytt på skidspar.se: {trails}. Öppna Konfigurera för integrationen för att följa det. När du sparar inställningarna, med eller utan det nya spåret, försvinner meddelandet."
     }
   }
 }

@@ -68,7 +68,9 @@ rules:
     comment: Examples exist in examples/, but README has no use-case section.
   dynamic-devices:
     status: exempt
-    comment: The user picks the trails; new trails are not added automatically.
+    comment: >-
+      The facility is the only device. New trails are not added automatically,
+      since the user picks them; a repair warning announces a new trail.
   entity-category:
     status: todo
     comment: Not reviewed, for example the last fetched sensor.

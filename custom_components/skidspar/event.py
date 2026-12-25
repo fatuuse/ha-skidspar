@@ -49,9 +49,7 @@ class SkidsparTrailEvent(SkidsparTrailEntity, EventEntity):
         # Events from the data present at setup were already handled.
         self._handled_generation = coordinator.data.generation
         super().__init__(coordinator, trail_id, TRAIL_EVENT.key)
-        self._attr_extra_state_attributes = {
-            "url": coordinator.client.url(f"{coordinator.facility_path}/spar/{trail_id}")
-        }
+        self._attr_extra_state_attributes = {"url": self._url}
 
     def _update_from_data(self) -> None:
         super()._update_from_data()

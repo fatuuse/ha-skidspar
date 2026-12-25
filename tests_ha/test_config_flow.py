@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.skidspar.api import SkidsparNotFoundError
+from custom_components.skidspar.api import SkidsparConnectionError, SkidsparNotFoundError
 from custom_components.skidspar.const import DOMAIN
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
@@ -165,17 +165,49 @@ async def test_options_are_saved_with_the_interval_in_minutes(
     assert mock_entry.state is ConfigEntryState.LOADED
 
 
-async def test_options_reject_an_end_hour_before_the_start(
+async def test_options_reject_the_same_start_and_end_hour(
     hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
 ) -> None:
-    """The active window must end after it starts."""
+    """Start and end must differ; an end before the start runs over midnight."""
     await setup_entry(mock_entry)
     result = await hass.config_entries.options.async_init(mock_entry.entry_id)
 
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"trails": ["101"], "scan_interval": 1, "active_start": 20, "active_end": 7},
+        {"trails": ["101"], "scan_interval": 1, "active_start": 7, "active_end": 7},
     )
 
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"active_end": "invalid_hours"}
+
+
+async def test_options_accept_a_window_over_midnight(
+    hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
+) -> None:
+    """An end hour before the start hour is saved as a window over midnight."""
+    await setup_entry(mock_entry)
+    result = await hass.config_entries.options.async_init(mock_entry.entry_id)
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"trails": ["101"], "scan_interval": 2, "active_start": 22, "active_end": 6},
+    )
+    await hass.async_block_till_done()
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert mock_entry.options["active_start"] == 22
+    assert mock_entry.options["active_end"] == 6
+
+
+async def test_options_work_while_the_site_is_down(
+    hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
+) -> None:
+    """The settings use the loaded data, so they open even when skidspar.se is down."""
+    await setup_entry(mock_entry)
+    mock_client.async_get_facility_data.side_effect = SkidsparConnectionError("down")
+    mock_client.async_get_facility.side_effect = SkidsparConnectionError("down")
+
+    result = await hass.config_entries.options.async_init(mock_entry.entry_id)
+
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "settings"

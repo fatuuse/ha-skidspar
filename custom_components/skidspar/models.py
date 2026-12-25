@@ -112,10 +112,15 @@ class Facility:
         """Return the newest report."""
         if not self.reports:
             return None
-        return max(
-            self.reports,
-            key=lambda r: (r.created.timestamp() if r.created else 0.0, r.report_id),
-        )
+        dated = [r for r in self.reports if r.created is not None]
+        undated = [r for r in self.reports if r.created is None]
+        if not dated:
+            return max(undated, key=lambda r: r.report_id)
+        best = max(dated, key=lambda r: (r.created, r.report_id))
+        # A report without a readable date still counts as newer when the site
+        # gave it a higher id than the newest dated one.
+        newer = [r for r in undated if r.report_id > best.report_id]
+        return max(newer, key=lambda r: r.report_id) if newer else best
 
 
 @dataclass(frozen=True, slots=True)

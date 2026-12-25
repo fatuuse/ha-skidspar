@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Final
@@ -32,6 +32,18 @@ def missing_trails(facility: Facility, selected: Iterable[int]) -> list[int]:
     """Return selected trail ids that are no longer listed on the facility page."""
     present = {trail.trail_id for trail in facility.trails}
     return sorted(trail_id for trail_id in selected if trail_id not in present)
+
+
+def new_trails(
+    facility: Facility, known: Collection[str], selected: Collection[int]
+) -> list[Trail]:
+    """Return active trails that are on the page but neither known nor followed."""
+    chosen = {str(t) for t in selected}
+    return [
+        t
+        for t in facility.trails
+        if t.active and str(t.trail_id) not in known and str(t.trail_id) not in chosen
+    ]
 
 
 def interval_hours(minutes: int) -> int:
@@ -71,19 +83,20 @@ def should_refresh(
     """Return True if the facility page should be fetched at this clock time.
 
     Runs at ``start_hour:00`` and every ``interval_min`` minutes after it,
-    up to and including ``end_hour:00``. After a quiet spell the interval is at
+    up to and including ``end_hour:00``. An end hour before the start hour
+    is a window over midnight (for example 22-06). After a quiet spell the interval is at
     least ``QUIET_INTERVAL_MIN``; a dormant facility is fetched once a day.
     """
     if dormant:
         interval_min = max(interval_min, DORMANT_INTERVAL_MIN)
     elif quiet:
         interval_min = max(interval_min, QUIET_INTERVAL_MIN)
-    minutes = now.hour * 60 + now.minute
-    start = start_hour * 60
-    end = end_hour * 60
-    if not start <= minutes <= end:
+    day = 24 * 60
+    elapsed = (now.hour * 60 + now.minute - start_hour * 60) % day
+    span = (end_hour - start_hour) * 60 % day
+    if elapsed > span:
         return False
-    return (minutes - start) % max(interval_min, 1) == 0
+    return elapsed % max(interval_min, 1) == 0
 
 
 def _iso(value: datetime | None) -> str | None:
@@ -122,6 +135,13 @@ def _single_rating(report: Report) -> dict[str, str | int | float | None]:
 
 def _rating_text(value: float | None) -> str | None:
     return TRACK_RATING_LABELS.get(value) if value is not None else None
+
+
+def rating_label(value: float | None) -> str | None:
+    """Return the site's word for an average rating, rounded to the nearest half star."""
+    if value is None or value <= 0:
+        return None
+    return TRACK_RATING_LABELS.get(min(max(round(value * 2) / 2, 0.5), 5.0))
 
 
 def _status_text(value: int | None) -> str | None:

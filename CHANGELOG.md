@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.4.0 - 2026-12-25
+
+### Added
+- HTTP 429 (and 503 with `Retry-After`) pauses every request, for all facilities, as long as the site asks (15 min when it does not say). No repair issue, and scheduled ticks wait for the pause.
+- Timeouts and server errors (5xx) are retried twice, after 5 and 15 s (not in the config flow).
+- All requests are kept at least 3 s apart, shared by every facility and the config flow.
+- The active window may run over midnight (end before start, e.g. 22–06).
+- A warning under Repairs when the facility adds a trail you do not follow; saving the settings hides it.
+
+### Changed
+- A connection error or rate limit no longer falls back to the larger page variants (fewer requests, and no false "invalid page" repair).
+- The settings use the loaded data, so they open while skidspar.se is down.
+- The latest report: an undated report counts as newer when its id is higher than the newest dated one.
+- Ruff targets Python 3.13.
+
+## 0.3.1 - 2026-12-24
+
+### Changed
+- GitHub releases now take their notes from this changelog.
+
+## 0.3.0 - 2026-12-24
+
+### Changed
+- Fewer devices: the followed trails no longer get a device each. Their entities sit on the facility device and carry the trail name.
+- Per trail there are now two sensors: *last groomed* (with the trail facts as attributes) and *rating* (classic first, otherwise skate; both ratings and their words as attributes), plus the trail event.
+- Removed sensors: separate classic and skate rating, and length (now attributes).
+- Old trail devices and entities that no longer exist are removed automatically; entities that stay keep their entity id and history.
+
 ## 0.2.3 - 2026-12-23
 
 ### Changed

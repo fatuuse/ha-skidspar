@@ -8,10 +8,15 @@ from unittest.mock import MagicMock
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.skidspar.api import SkidsparConnectionError, SkidsparNotFoundError
+from custom_components.skidspar.api import (
+    SkidsparConnectionError,
+    SkidsparNotFoundError,
+    SkidsparRateLimitedError,
+)
 from custom_components.skidspar.const import DOMAIN
+from custom_components.skidspar.shared import get_throttle
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
@@ -129,3 +134,58 @@ async def test_refresh_button_reports_a_failure(
 
     with pytest.raises(HomeAssistantError):
         await _press_button(hass, mock_entry)
+
+
+async def test_rate_limit_fails_without_more_requests_or_repairs(
+    hass: HomeAssistant,
+    mock_client: MagicMock,
+    mock_entry: MockConfigEntry,
+    setup_entry: Setup,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    """HTTP 429: no fallback requests, no repair issue, and ticks wait for the pause."""
+    freezer.move_to("2026-12-07 10:00:00+00:00")
+    await setup_entry(mock_entry)
+    coordinator = mock_entry.runtime_data
+
+    mock_client.async_get_facility_data.reset_mock()
+    mock_client.async_get_facility_data.side_effect = SkidsparRateLimitedError(900)
+    await coordinator.async_refresh()
+
+    assert coordinator.last_update_success is False
+    assert mock_client.async_get_facility_data.await_count == 1
+    mock_client.async_get_facility.assert_not_awaited()
+    assert not [i for i in ir.async_get(hass).issues.values() if i.domain == DOMAIN]
+
+    get_throttle(hass).pause(4 * 3600)
+    mock_client.async_get_facility_data.reset_mock()
+    freezer.move_to("2026-12-07 11:00:00+00:00")
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    mock_client.async_get_facility_data.assert_not_awaited()
+
+
+async def test_new_trail_on_the_page_creates_a_notice(
+    hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
+) -> None:
+    """A trail added by the facility since the user chose trails is announced."""
+    mock_entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        mock_entry, options={**mock_entry.options, "known_trails": ["101", "102"]}
+    )
+    await setup_entry(mock_entry)
+
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"new_trails_{mock_entry.entry_id}")
+    assert issue is not None
+    assert issue.severity is ir.IssueSeverity.WARNING
+    assert "Gröna spåret" in issue.translation_placeholders["trails"]
+
+
+async def test_entries_without_known_trails_get_a_baseline(
+    hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
+) -> None:
+    """Older entries take the trails on the page as known, with no notice."""
+    await setup_entry(mock_entry)
+
+    assert sorted(mock_entry.options["known_trails"]) == ["101", "102", "103"]
+    assert ir.async_get(hass).async_get_issue(DOMAIN, f"new_trails_{mock_entry.entry_id}") is None
