@@ -3,21 +3,27 @@
 from __future__ import annotations
 
 from datetime import datetime, tzinfo
-from typing import TypeAlias
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import SkidsparClient, SkidsparConnectionError, SkidsparError, SkidsparNotFoundError
+from .api import (
+    SkidsparClient,
+    SkidsparConnectionError,
+    SkidsparError,
+    SkidsparNotFoundError,
+    SkidsparRateLimitedError,
+)
 from .const import (
     CONF_ACTIVE_END,
     CONF_ACTIVE_START,
     CONF_FACILITY_PATH,
+    CONF_KNOWN_TRAILS,
     CONF_SCAN_INTERVAL,
     CONF_TRAILS,
     DEFAULT_ACTIVE_END,
@@ -28,9 +34,11 @@ from .const import (
     LOGGER,
     MANUAL_REFRESH_MIN_AGE_S,
     SCHEDULE_STEP_MIN,
+    TRAIL_ENTITY_KEYS,
 )
 from .models import Facility, SkidsparData
 from .parser import SkidsparParseError, parse_facility, parse_facility_data
+from .shared import get_throttle
 from .summaries import (
     bus_event_data,
     detect_changes,
@@ -38,13 +46,14 @@ from .summaries import (
     is_quiet,
     keep_stable_times,
     missing_trails,
+    new_trails,
     select_trails,
     should_refresh,
 )
 
-SkidsparConfigEntry: TypeAlias = ConfigEntry["SkidsparCoordinator"]
+type SkidsparConfigEntry = ConfigEntry[SkidsparCoordinator]
 
-ISSUE_KEYS = ("facility_not_found", "trails_removed", "invalid_page")
+ISSUE_KEYS = ("facility_not_found", "trails_removed", "invalid_page", "new_trails")
 
 
 class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
@@ -135,6 +144,15 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
     @callback
     def _async_tick(self, now: datetime) -> None:
         local = now.astimezone(self._site_tz)
+        paused = get_throttle(self.hass).paused_for()
+        if paused > 0:
+            LOGGER.debug(
+                "%s: tick %s skipped, the site asked for a pause (%.0f s left)",
+                self.facility_path,
+                local.strftime("%H:%M"),
+                paused,
+            )
+            return
         dormant = self.dormant
         quiet = self.quiet
         if not should_refresh(
@@ -209,6 +227,10 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
                 )
             except SkidsparNotFoundError as err:
                 raise self._not_found(err) from err
+            except SkidsparConnectionError as err:
+                # Another variant of the page will not help when the site is
+                # down or asks us to slow down: fail without more requests.
+                raise self._connection_failed(err) from err
             except (SkidsparError, SkidsparParseError) as err:
                 LOGGER.debug(
                     "%s: .data (light=%s) not usable: %r",
@@ -223,6 +245,20 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
                 return facility
         LOGGER.debug("%s: falling back to the HTML page", self.facility_path)
         return await self._async_fetch_facility_page(now)
+
+    def _connection_failed(self, err: SkidsparConnectionError) -> UpdateFailed:
+        """Return the error to raise when the site cannot be used right now."""
+        if isinstance(err, SkidsparRateLimitedError):
+            return UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="rate_limited",
+                translation_placeholders={"minutes": str(max(round(err.retry_after / 60), 1))},
+            )
+        return UpdateFailed(
+            translation_domain=DOMAIN,
+            translation_key="cannot_connect",
+            translation_placeholders={"error": str(err)},
+        )
 
     def _not_found(self, err: SkidsparNotFoundError) -> UpdateFailed:
         """Create the repair issue and return the error to raise."""
@@ -240,11 +276,7 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
         except SkidsparNotFoundError as err:
             raise self._not_found(err) from err
         except SkidsparConnectionError as err:
-            raise UpdateFailed(
-                translation_domain=DOMAIN,
-                translation_key="cannot_connect",
-                translation_placeholders={"error": str(err)},
-            ) from err
+            raise self._connection_failed(err) from err
         self._delete_issue("facility_not_found")
         try:
             facility: Facility = await self.hass.async_add_executor_job(
@@ -269,17 +301,44 @@ class SkidsparCoordinator(DataUpdateCoordinator[SkidsparData]):
             )
         else:
             self._delete_issue("trails_removed")
+        self._update_new_trails_issue(facility)
+
+    def _update_new_trails_issue(self, facility: Facility) -> None:
+        """Announce trails that appeared on the page since the user last chose trails."""
+        entry = self.config_entry
+        on_page = [str(t.trail_id) for t in facility.trails]
+        if CONF_KNOWN_TRAILS not in entry.options:
+            # Older entries have no list yet: what is on the page now is the baseline.
+            self.hass.config_entries.async_update_entry(
+                entry, options={**entry.options, CONF_KNOWN_TRAILS: on_page}
+            )
+            return
+        known = set(entry.options[CONF_KNOWN_TRAILS])
+        new = new_trails(facility, known, self.selected_trails)
+        if new:
+            self._create_issue(
+                "new_trails",
+                {"trails": ", ".join(t.display_name for t in new), "facility": facility.name},
+                severity=ir.IssueSeverity.WARNING,
+            )
+        else:
+            self._delete_issue("new_trails")
 
     def _issue_id(self, key: str) -> str:
         return f"{key}_{self.config_entry.entry_id}"
 
-    def _create_issue(self, key: str, placeholders: dict[str, str]) -> None:
+    def _create_issue(
+        self,
+        key: str,
+        placeholders: dict[str, str],
+        severity: ir.IssueSeverity = ir.IssueSeverity.ERROR,
+    ) -> None:
         ir.async_create_issue(
             self.hass,
             DOMAIN,
             self._issue_id(key),
             is_fixable=False,
-            severity=ir.IssueSeverity.ERROR,
+            severity=severity,
             translation_key=key,
             translation_placeholders=placeholders,
         )
@@ -295,11 +354,26 @@ def async_delete_issues(hass: HomeAssistant, entry_id: str) -> None:
 
 
 def async_remove_stale_devices(hass: HomeAssistant, entry: SkidsparConfigEntry) -> None:
-    """Remove trail devices for trails that are no longer selected."""
-    registry = dr.async_get(hass)
-    wanted = {f"trail_{trail_id}" for trail_id in entry.options.get(CONF_TRAILS, [])}
-    for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+    """Remove trail devices and trail entities that are no longer used.
+
+    Trail entities live on the facility device, so every old trail device goes,
+    and so does every trail entity of a trail that is no longer followed or of
+    a kind that no longer exists. Run after the platforms are set up, so the
+    entities that stay have already moved to the facility device.
+    """
+    entities = er.async_get(hass)
+    wanted = {
+        f"trail_{trail_id}_{key}"
+        for trail_id in entry.options.get(CONF_TRAILS, [])
+        for key in TRAIL_ENTITY_KEYS
+    }
+    for entity in er.async_entries_for_config_entry(entities, entry.entry_id):
+        if entity.unique_id.startswith("trail_") and entity.unique_id not in wanted:
+            LOGGER.debug("Removing entity %s", entity.entity_id)
+            entities.async_remove(entity.entity_id)
+    devices = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(devices, entry.entry_id):
         idents = {ident for domain, ident in device.identifiers if domain == DOMAIN}
-        if any(ident.startswith("trail_") for ident in idents) and not idents & wanted:
-            LOGGER.debug("Removing device for unselected trail %s", idents)
-            registry.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
+        if any(ident.startswith("trail_") for ident in idents):
+            LOGGER.debug("Removing trail device %s", idents)
+            devices.async_update_device(device.id, remove_config_entry_id=entry.entry_id)

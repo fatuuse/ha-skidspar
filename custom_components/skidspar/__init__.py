@@ -17,22 +17,23 @@ from .coordinator import (
     async_delete_issues,
     async_remove_stale_devices,
 )
+from .shared import get_throttle
 
 PLATFORMS: Final = [Platform.BUTTON, Platform.EVENT, Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: SkidsparConfigEntry) -> bool:
     """Set up Skidspår from a config entry."""
-    client = SkidsparClient(async_get_clientsession(hass))
+    client = SkidsparClient(async_get_clientsession(hass), throttle=get_throttle(hass))
     site_tz = await dt_util.async_get_time_zone(SITE_TIMEZONE)
     coordinator = SkidsparCoordinator(
         hass, entry, client, site_tz or dt_util.get_default_time_zone()
     )
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
-    async_remove_stale_devices(hass, entry)
     entry.async_on_unload(coordinator.async_setup_schedule())
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    async_remove_stale_devices(hass, entry)
     return True
 
 

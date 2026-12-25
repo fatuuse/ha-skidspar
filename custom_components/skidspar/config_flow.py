@@ -32,6 +32,7 @@ from .api import (
     SkidsparConnectionError,
     SkidsparError,
     SkidsparNotFoundError,
+    SkidsparRateLimitedError,
 )
 from .const import (
     CONF_ACTIVE_END,
@@ -39,6 +40,7 @@ from .const import (
     CONF_FACILITY,
     CONF_FACILITY_NAME,
     CONF_FACILITY_PATH,
+    CONF_KNOWN_TRAILS,
     CONF_QUERY,
     CONF_SCAN_INTERVAL,
     CONF_TRAILS,
@@ -64,6 +66,7 @@ from .parser import (
     parse_search,
     parse_search_data,
 )
+from .shared import get_throttle
 from .summaries import interval_hours
 
 
@@ -83,14 +86,16 @@ async def _async_now(hass: HomeAssistant) -> datetime:
 
 async def async_load_facility(hass: HomeAssistant, path: str) -> Facility:
     """Fetch and parse a facility page, mapping errors to flow error keys."""
-    client = SkidsparClient(async_get_clientsession(hass))
+    client = SkidsparClient(
+        async_get_clientsession(hass), throttle=get_throttle(hass), retry_delays=()
+    )
     try:
         now = await _async_now(hass)
         for facility_only in (True, False):
             try:
                 text = await client.async_get_facility_data(path, facility_only=facility_only)
                 return await hass.async_add_executor_job(parse_facility_data, text, path, now)
-            except SkidsparNotFoundError:
+            except (SkidsparNotFoundError, SkidsparConnectionError):
                 raise
             except (SkidsparError, SkidsparParseError) as err:
                 LOGGER.debug("%s: .data (light=%s) not usable: %r", path, facility_only, err)
@@ -98,6 +103,8 @@ async def async_load_facility(hass: HomeAssistant, path: str) -> Facility:
         return await hass.async_add_executor_job(parse_facility, html, path, now)
     except SkidsparNotFoundError as err:
         raise FlowError("not_found") from err
+    except SkidsparRateLimitedError as err:
+        raise FlowError("rate_limited") from err
     except SkidsparConnectionError as err:
         raise FlowError("cannot_connect") from err
     except SkidsparParseError as err:
@@ -184,16 +191,24 @@ class SkidsparConfigFlow(ConfigFlow, domain=DOMAIN):
     async def _async_search(self, query: str) -> list[SearchResult]:
         if len(query) < 2:
             raise FlowError("query_too_short")
-        client = SkidsparClient(async_get_clientsession(self.hass))
+        client = SkidsparClient(
+            async_get_clientsession(self.hass), throttle=get_throttle(self.hass), retry_delays=()
+        )
         results: list[SearchResult] = []
         try:
             data = await client.async_search_data(query)
             results = await self.hass.async_add_executor_job(parse_search_data, data)
+        except SkidsparRateLimitedError as err:
+            raise FlowError("rate_limited") from err
+        except SkidsparConnectionError as err:
+            raise FlowError("cannot_connect") from err
         except (SkidsparError, SkidsparParseError) as err:
             LOGGER.debug("Search .data not usable (%r), using the page", err)
         if not results:
             try:
                 html = await client.async_search(query)
+            except SkidsparRateLimitedError as err:
+                raise FlowError("rate_limited") from err
             except (SkidsparConnectionError, SkidsparNotFoundError) as err:
                 raise FlowError("cannot_connect") from err
             results = await self.hass.async_add_executor_job(parse_search, html)
@@ -256,6 +271,7 @@ class SkidsparConfigFlow(ConfigFlow, domain=DOMAIN):
                     data={CONF_FACILITY_PATH: facility.path, CONF_FACILITY_NAME: facility.name},
                     options={
                         CONF_TRAILS: trails,
+                        CONF_KNOWN_TRAILS: [str(t.trail_id) for t in facility.trails],
                         CONF_SCAN_INTERVAL: DEFAULT_SCAN_INTERVAL_MIN,
                         CONF_ACTIVE_START: DEFAULT_ACTIVE_START,
                         CONF_ACTIVE_END: DEFAULT_ACTIVE_END,
@@ -282,13 +298,23 @@ class SkidsparOptionsFlow(OptionsFlowWithReload):
         """Go straight to the settings."""
         return await self.async_step_settings()
 
+    async def _async_facility(self) -> Facility:
+        """Return the facility: the coordinator's data, or a fresh fetch.
+
+        Using the loaded data keeps the settings usable while skidspar.se is down.
+        """
+        coordinator = getattr(self.config_entry, "runtime_data", None)
+        if coordinator is not None and coordinator.data is not None:
+            facility: Facility = coordinator.data.facility
+            return facility
+        return await async_load_facility(self.hass, self.config_entry.data[CONF_FACILITY_PATH])
+
     async def async_step_settings(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Edit trails and refresh interval."""
-        path: str = self.config_entry.data[CONF_FACILITY_PATH]
         try:
-            facility = await async_load_facility(self.hass, path)
+            facility = await self._async_facility()
         except FlowError as err:
             return self.async_abort(reason=err.key)
         errors: dict[str, str] = {}
@@ -297,12 +323,14 @@ class SkidsparOptionsFlow(OptionsFlowWithReload):
             end = int(user_input[CONF_ACTIVE_END])
             if not user_input.get(CONF_TRAILS):
                 errors[CONF_TRAILS] = "no_trails_selected"
-            elif start >= end:
+            elif start == end:
+                # end < start is a window over midnight, for example 22-06.
                 errors[CONF_ACTIVE_END] = "invalid_hours"
             else:
                 return self.async_create_entry(
                     data={
                         CONF_TRAILS: user_input[CONF_TRAILS],
+                        CONF_KNOWN_TRAILS: [str(t.trail_id) for t in facility.trails],
                         CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]) * 60,
                         CONF_ACTIVE_START: start,
                         CONF_ACTIVE_END: end,

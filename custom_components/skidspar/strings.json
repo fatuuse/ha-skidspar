@@ -33,7 +33,8 @@
       "invalid_url": "Not a valid skidspar.se facility link.",
       "no_results": "No facilities matched the search.",
       "query_too_short": "Enter at least two characters.",
-      "no_trails_selected": "Choose at least one trail."
+      "no_trails_selected": "Choose at least one trail.",
+      "rate_limited": "skidspar.se asked for fewer requests. Try again in a while."
     },
     "abort": {
       "already_configured": "This facility is already configured.",
@@ -59,44 +60,40 @@
     },
     "error": {
       "no_trails_selected": "Choose at least one trail.",
-      "invalid_hours": "The end hour must be later than the start hour."
+      "invalid_hours": "Start and end must be different hours. An end before the start runs over midnight."
     },
     "abort": {
       "cannot_connect": "Could not reach skidspar.se.",
       "not_found": "The facility page was not found.",
-      "invalid_page": "The page did not look like a skidspar.se facility page."
+      "invalid_page": "The page did not look like a skidspar.se facility page.",
+      "rate_limited": "skidspar.se asked for fewer requests. Try again in a while."
     }
   },
   "entity": {
     "sensor": {
-      "last_groomed": {
-        "name": "Last groomed",
+      "trail_last_groomed": {
+        "name": "{trail} last groomed",
         "state_attributes": {
           "classic": {
             "name": "Classic"
           },
           "skate": {
             "name": "Skate"
-          }
-        }
-      },
-      "classic_quality": {
-        "name": "Classic rating"
-      },
-      "skate_quality": {
-        "name": "Skate rating"
-      },
-      "length": {
-        "name": "Length",
-        "state_attributes": {
+          },
+          "trail_id": {
+            "name": "Trail ID"
+          },
+          "length_km": {
+            "name": "Length (km)"
+          },
           "active": {
             "name": "Active"
           },
-          "classic": {
-            "name": "Classic"
+          "classic_track": {
+            "name": "Classic track"
           },
-          "skate": {
-            "name": "Skate"
+          "skate_track": {
+            "name": "Skate track"
           },
           "lit": {
             "name": "Lit"
@@ -109,6 +106,29 @@
           },
           "track_fee": {
             "name": "Trail fee"
+          },
+          "url": {
+            "name": "Link"
+          }
+        }
+      },
+      "trail_rating": {
+        "name": "{trail} rating",
+        "state_attributes": {
+          "classic_rating": {
+            "name": "Classic rating"
+          },
+          "classic_rating_text": {
+            "name": "Classic"
+          },
+          "skate_rating": {
+            "name": "Skate rating"
+          },
+          "skate_rating_text": {
+            "name": "Skate"
+          },
+          "url": {
+            "name": "Link"
           }
         }
       },
@@ -149,7 +169,7 @@
     },
     "event": {
       "trail_update": {
-        "name": "Trail update",
+        "name": "{trail} update",
         "state_attributes": {
           "event_type": {
             "state": {
@@ -188,6 +208,9 @@
     },
     "refresh_failed": {
       "message": "Could not update from skidspar.se: {error}"
+    },
+    "rate_limited": {
+      "message": "skidspar.se asked for fewer requests; updates pause for about {minutes} min."
     }
   },
   "issues": {
@@ -202,6 +225,10 @@
     "invalid_page": {
       "title": "Skidspår page could not be read",
       "description": "The page {path} on skidspar.se could not be read: {error}. The site may have changed. Save raw pages from the integration options and report the problem."
+    },
+    "new_trails": {
+      "title": "New trail at {facility}",
+      "description": "New on skidspar.se: {trails}. Open the integration's Configure to follow it. Saving the settings, with or without the new trail, hides this notice."
     }
   }
 }

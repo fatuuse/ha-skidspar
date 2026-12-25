@@ -15,6 +15,8 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er, 
 
 Setup = Callable[[MockConfigEntry], Awaitable[None]]
 
+FACILITY_IDENT = "stockholm_varmdo_ingaro-golfbana"
+
 
 async def test_setup_and_unload(
     hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
@@ -87,16 +89,62 @@ async def test_unknown_selected_trail_creates_a_repair(
     assert issue is not None
 
 
-async def test_trail_devices_are_linked_to_the_facility(
+async def test_trail_entities_are_on_the_facility_device(
     hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
 ) -> None:
-    """Each selected trail is a device under the facility device."""
+    """The facility is the only device; each followed trail has its entities on it."""
     await setup_entry(mock_entry)
 
-    registry = dr.async_get(hass)
-    facility = registry.async_get_device(identifiers={(DOMAIN, "stockholm_varmdo_ingaro-golfbana")})
-    assert facility is not None
+    devices = dr.async_get(hass)
+    entry_devices = dr.async_entries_for_config_entry(devices, mock_entry.entry_id)
+    assert len(entry_devices) == 1
+    facility = entry_devices[0]
+    assert (DOMAIN, FACILITY_IDENT) in facility.identifiers
+
+    entities = er.async_get(hass)
     for trail_id in ("101", "102"):
-        trail = registry.async_get_device(identifiers={(DOMAIN, f"trail_{trail_id}")})
-        assert trail is not None
-        assert trail.via_device_id == facility.id
+        for key in ("last_groomed", "rating"):
+            entity_id = entities.async_get_entity_id("sensor", DOMAIN, f"trail_{trail_id}_{key}")
+            assert entity_id is not None
+            assert entities.async_get(entity_id).device_id == facility.id
+        assert entities.async_get_entity_id("event", DOMAIN, f"trail_{trail_id}_trail_update")
+
+
+async def test_old_trail_devices_and_entities_are_removed(
+    hass: HomeAssistant, mock_client: MagicMock, mock_entry: MockConfigEntry, setup_entry: Setup
+) -> None:
+    """Trail devices from earlier versions go; their entities that still exist move."""
+    mock_entry.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    old_device = devices.async_get_or_create(
+        config_entry_id=mock_entry.entry_id, identifiers={(DOMAIN, "trail_101")}
+    )
+    kept = entities.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        "trail_101_last_groomed",
+        config_entry=mock_entry,
+        device_id=old_device.id,
+    )
+    gone_kind = entities.async_get_or_create(
+        "sensor",
+        DOMAIN,
+        "trail_101_classic_quality",
+        config_entry=mock_entry,
+        device_id=old_device.id,
+    )
+    gone_trail = entities.async_get_or_create(
+        "sensor", DOMAIN, "trail_999_last_groomed", config_entry=mock_entry
+    )
+
+    await setup_entry(mock_entry)
+
+    assert devices.async_get_device(identifiers={(DOMAIN, "trail_101")}) is None
+    assert entities.async_get(gone_kind.entity_id) is None
+    assert entities.async_get(gone_trail.entity_id) is None
+    moved = entities.async_get(kept.entity_id)
+    assert moved is not None
+    facility = devices.async_get_device(identifiers={(DOMAIN, FACILITY_IDENT)})
+    assert facility is not None
+    assert moved.device_id == facility.id

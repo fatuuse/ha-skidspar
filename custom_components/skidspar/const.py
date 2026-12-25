@@ -12,13 +12,24 @@ BASE_URL: Final = "https://www.skidspar.se"
 EXAMPLE_URL: Final = f"{BASE_URL}/stockholm/nacka/hellasgarden"
 SITE_TIMEZONE: Final = "Europe/Stockholm"
 REQUEST_TIMEOUT: Final = 20
-USER_AGENT: Final = "HomeAssistant-Skidspar/0.2.3"
+# Politeness towards the site: at least this many seconds between two requests,
+# shared by every facility and the config flow.
+MIN_REQUEST_INTERVAL_S: Final = 3.0
+# Retries after a timeout or a server error (5xx), with these waits in seconds.
+RETRY_DELAYS_S: Final = (5.0, 15.0)
+# After HTTP 429 (or 503 with Retry-After): pause this long when the site gives
+# no Retry-After, and never longer than the cap.
+RATE_LIMIT_DEFAULT_S: Final = 15 * 60
+RATE_LIMIT_MAX_S: Final = 6 * 60 * 60
+USER_AGENT: Final = "HomeAssistant-Skidspar/0.4.0"
 
 CONF_FACILITY_PATH: Final = "facility_path"
 CONF_FACILITY_NAME: Final = "facility_name"
 CONF_QUERY: Final = "query"
 CONF_FACILITY: Final = "facility"
 CONF_TRAILS: Final = "trails"
+# Every trail id on the page when the user last chose trails; newer ones are announced.
+CONF_KNOWN_TRAILS: Final = "known_trails"
 CONF_SCAN_INTERVAL: Final = "scan_interval"
 CONF_ACTIVE_START: Final = "active_start"
 CONF_ACTIVE_END: Final = "active_end"
@@ -75,3 +86,6 @@ TRACK_RATING_LABELS: Final[dict[float, str]] = {
     4.5: "Perfekt",
     5.0: "Kan inte bli bättre",
 }
+
+# Entity keys of a followed trail; every trail entity sits on the facility device.
+TRAIL_ENTITY_KEYS: Final = ("last_groomed", "rating", "trail_update")

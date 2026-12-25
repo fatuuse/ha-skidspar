@@ -11,7 +11,7 @@ from homeassistant.components.sensor import (
     SensorEntity,
     SensorEntityDescription,
 )
-from homeassistant.const import EntityCategory, UnitOfLength
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -19,7 +19,7 @@ from .const import STATE_MAX_LENGTH
 from .coordinator import SkidsparConfigEntry, SkidsparCoordinator
 from .entity import SkidsparFacilityEntity, SkidsparTrailEntity
 from .models import SkidsparData, Trail
-from .summaries import report_attributes, truncate_state
+from .summaries import rating_label, report_attributes, truncate_state
 
 PARALLEL_UPDATES = 0
 
@@ -47,45 +47,50 @@ class SkidsparFacilitySensorDescription(SensorEntityDescription):
     attrs_fn: Callable[[SkidsparData], Attributes] | None = None
 
 
+def _trail_info(trail: Trail) -> Attributes:
+    """Return the fixed facts about a trail."""
+    return {
+        "trail_id": trail.trail_id,
+        "length_km": trail.length_km,
+        "active": trail.active,
+        "classic_track": trail.classic,
+        "skate_track": trail.skate,
+        "lit": trail.lit,
+        "artificial_snow": trail.artificial_snow,
+        "dogs_allowed": trail.dogs_allowed,
+        "track_fee": trail.track_fee,
+    }
+
+
+def _rating(trail: Trail) -> float | None:
+    """Return the classic rating, or the skate rating for a skate-only trail."""
+    if trail.classic_quality is not None:
+        return trail.classic_quality
+    return trail.skate_quality
+
+
 TRAIL_SENSORS: tuple[SkidsparTrailSensorDescription, ...] = (
     SkidsparTrailSensorDescription(
         key="last_groomed",
-        translation_key="last_groomed",
+        translation_key="trail_last_groomed",
         device_class=SensorDeviceClass.TIMESTAMP,
         value_fn=lambda trail: trail.last_groomed,
         attrs_fn=lambda trail: {
             "classic": _iso(trail.last_groomed_classic),
             "skate": _iso(trail.last_groomed_skate),
+            **_trail_info(trail),
         },
     ),
     SkidsparTrailSensorDescription(
-        key="classic_quality",
-        translation_key="classic_quality",
+        key="rating",
+        translation_key="trail_rating",
         suggested_display_precision=1,
-        value_fn=lambda trail: trail.classic_quality,
-    ),
-    SkidsparTrailSensorDescription(
-        key="skate_quality",
-        translation_key="skate_quality",
-        suggested_display_precision=1,
-        value_fn=lambda trail: trail.skate_quality,
-    ),
-    SkidsparTrailSensorDescription(
-        key="length",
-        translation_key="length",
-        device_class=SensorDeviceClass.DISTANCE,
-        native_unit_of_measurement=UnitOfLength.KILOMETERS,
-        suggested_display_precision=1,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda trail: trail.length_km,
+        value_fn=_rating,
         attrs_fn=lambda trail: {
-            "active": trail.active,
-            "classic": trail.classic,
-            "skate": trail.skate,
-            "lit": trail.lit,
-            "artificial_snow": trail.artificial_snow,
-            "dogs_allowed": trail.dogs_allowed,
-            "track_fee": trail.track_fee,
+            "classic_rating": trail.classic_quality,
+            "classic_rating_text": rating_label(trail.classic_quality),
+            "skate_rating": trail.skate_quality,
+            "skate_rating_text": rating_label(trail.skate_quality),
         },
     ),
 )
@@ -172,9 +177,8 @@ class SkidsparTrailSensor(SkidsparTrailEntity, SensorEntity):
             return
         description = self.entity_description
         self._attr_native_value = description.value_fn(trail)
-        self._attr_extra_state_attributes = (
-            description.attrs_fn(trail) if description.attrs_fn else None
-        )
+        attrs = description.attrs_fn(trail) if description.attrs_fn else {}
+        self._attr_extra_state_attributes = {**attrs, "url": self._url}
 
 
 class SkidsparFacilitySensor(SkidsparFacilityEntity, SensorEntity):

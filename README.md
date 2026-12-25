@@ -9,7 +9,9 @@ Skidspar.se har inget dokumenterat API, och `api.skidspar.se` stänger ute autom
 
 ## Vad du får
 
-Per anläggning (en enhet):
+En enhet per anläggning. De spår du följer läggs på samma enhet.
+
+För anläggningen:
 - **Senaste rapport**: kommentaren i den senaste rapporten. Attribut: datum, betyg, om den kommer från anläggningen. Författarens namn sparas inte.
 - **Senaste rapport datum**.
 - **Meddelande**: anläggningens meddelande (hela texten finns i attributet `full_text`).
@@ -17,11 +19,10 @@ Per anläggning (en enhet):
 - **Uppdatera nu** (knapp): hämtar senaste status direkt, utanför schemat. Tryck inom 30 sekunder efter en hämtning ignoreras.
 - **Anläggningsuppdatering** (event): `new_report` när en ny rapport syns (med kommentar, betyg och datum som attribut).
 
-Per valt spår (en enhet):
-- **Senast spårat**: tidpunkt (attribut för klassiskt och skate).
-- **Omdöme klassiskt** och **Omdöme skate**: stjärnbetyg 0–5 (snitt, en decimal) när spåret har rapporterats.
-- **Längd** (diagnostik), med bland annat belysning, konstsnö, hund tillåten och spåravgift som attribut.
-- **Spåruppdatering** (event): `groomed` när spåret har spårats, `status_changed` när omdömet ändras.
+För varje spår du följer (namnet börjar med spårets namn):
+- **… senast spårat**: tidpunkt. Attribut: tid för klassiskt och skate, längd, aktivt, klassiskt spår, skatespår, belysning, konstsnö, hund tillåten, spåravgift, spår-id och länk.
+- **… omdöme**: stjärnbetyg 0–5 (snitt, en decimal), klassiskt i första hand, annars skate. Attribut: omdöme klassiskt och skate, som tal och som sajtens ord (`Bra`, `Helt okej` …).
+- **… uppdatering** (event): `groomed` när spåret har spårats, `status_changed` när omdömet ändras.
 
 Events skickas inte vid omstart, bara när något ändras mellan två uppdateringar.
 
@@ -34,7 +35,9 @@ Events skickas inte vid omstart, bara när något ändras mellan två uppdaterin
 
 ## Uppdatering
 
-Var sjätte timme som standard (06:00, 12:00 och 18:00, mellan 06:00 och 22:00). Intervall (1–18 timmar) och timmar ändras i Alternativ. Home Assistant hämtar också vid start.
+Var sjätte timme som standard (06:00, 12:00 och 18:00, mellan 06:00 och 22:00). Intervall (1–18 timmar) och timmar ändras i Alternativ. Ett slut före starten (t.ex. 22–06) går över midnatt. Home Assistant hämtar också vid start.
+
+**Hänsyn till sajten:** alla anrop, från alla anläggningar och sökningen, hålls minst 3 sekunder isär. Tidsgränser och serverfel (5xx) prövas igen två gånger (efter 5 och 15 sekunder). Svarar sajten HTTP 429 (eller 503 med `Retry-After`) pausas alla anrop så länge sajten ber om, annars 15 minuter.
 
 **Lugna perioder:** har inget spår spårats och ingen rapport skrivits på 48 timmar hämtas anläggningen högst var tolfte timme (06:00 och 18:00 med standardtider). Det vanliga intervallet gäller igen så fort något nytt syns.
 
@@ -82,6 +85,8 @@ Skickas inte vid omstart eller första hämtningen. Rapportförfattarnas namn ta
       custom_components.skidspar: debug
   ```
 - Om en anläggning eller ett spår försvinner från sajten, eller sidan inte går att läsa, visas ett ärende under Reparationer.
+- Lägger anläggningen till ett nytt spår visas en varning under Reparationer. Den försvinner när du sparar Alternativ, med eller utan det nya spåret.
+- Alternativ går att öppna även när sajten inte svarar; den senast hämtade datan används.
 
 ## Begränsningar
 

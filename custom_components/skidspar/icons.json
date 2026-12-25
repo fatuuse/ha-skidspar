@@ -1,31 +1,11 @@
 {
   "entity": {
     "sensor": {
-      "last_groomed": {
+      "trail_last_groomed": {
         "default": "mdi:snowmobile"
       },
-      "classic_quality": {
-        "default": "mdi:ski-cross-country",
-        "state": {
-          "1": "mdi:numeric-1-circle-outline",
-          "2": "mdi:numeric-2-circle-outline",
-          "3": "mdi:numeric-3-circle-outline",
-          "4": "mdi:numeric-4-circle-outline",
-          "5": "mdi:numeric-5-circle-outline"
-        }
-      },
-      "skate_quality": {
-        "default": "mdi:ski",
-        "state": {
-          "1": "mdi:numeric-1-circle-outline",
-          "2": "mdi:numeric-2-circle-outline",
-          "3": "mdi:numeric-3-circle-outline",
-          "4": "mdi:numeric-4-circle-outline",
-          "5": "mdi:numeric-5-circle-outline"
-        }
-      },
-      "length": {
-        "default": "mdi:map-marker-distance"
+      "trail_rating": {
+        "default": "mdi:star-half-full"
       },
       "latest_report": {
         "default": "mdi:comment-text-outline"

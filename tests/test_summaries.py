@@ -25,6 +25,8 @@ from custom_components.skidspar.summaries import (
     is_quiet,
     keep_stable_times,
     missing_trails,
+    new_trails,
+    rating_label,
     report_attributes,
     select_trails,
     should_refresh,
@@ -68,10 +70,17 @@ def test_select_and_missing_trails() -> None:
 
 
 def test_latest_report_is_newest_and_handles_missing_dates() -> None:
-    """The newest report wins; reports without a date lose to dated ones."""
-    facility = _facility(reports=(_report(1, T1), _report(2, T2), _report(3, None)))
+    """The newest dated report wins, unless an undated report has a higher id."""
+    facility = _facility(reports=(_report(1, T1), _report(2, T2), _report(0, None)))
     assert facility.latest_report is not None
     assert facility.latest_report.report_id == 2
+    newer_undated = _facility(reports=(_report(1, T1), _report(2, T2), _report(3, None)))
+    assert newer_undated.latest_report is not None
+    assert newer_undated.latest_report.report_id == 3
+    # Ids out of order: the date decides among dated reports.
+    shuffled = _facility(reports=(_report(9, T1), _report(4, T2)))
+    assert shuffled.latest_report is not None
+    assert shuffled.latest_report.report_id == 4
     assert _facility().latest_report is None
     only_undated = _facility(reports=(_report(5, None), _report(6, None)))
     assert only_undated.latest_report is not None
@@ -307,3 +316,46 @@ def test_report_flags_are_in_the_attributes() -> None:
     attrs = report_attributes(replace(_report(4), automated=True, unverified=True))
     assert attrs["automated"] == 1
     assert attrs["unverified"] == 1
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (None, None),
+        (0, None),
+        (0.2, "Inte bra"),
+        (2.5, "Helt okej"),
+        (3.2, "Ganska bra"),
+        (3.3, "Bra"),
+        (5.0, "Kan inte bli bättre"),
+    ],
+)
+def test_rating_label_rounds_to_the_nearest_half_star(
+    value: float | None, expected: str | None
+) -> None:
+    """An average rating gets the word of the nearest half star."""
+    assert rating_label(value) == expected
+
+
+@pytest.mark.parametrize(
+    ("hour", "expected"),
+    [(21, False), (22, True), (23, False), (0, True), (2, True), (4, True), (6, True), (8, False)],
+)
+def test_should_refresh_window_over_midnight(hour: int, expected: bool) -> None:
+    """An end hour before the start hour runs over midnight (22-06, every 2 h)."""
+    now = datetime(2026, 12, 6, hour, 0, tzinfo=TZ)
+    assert should_refresh(now, 22, 6, 120) is expected
+
+
+def test_should_refresh_dormant_window_over_midnight() -> None:
+    """A dormant facility with a window over midnight is fetched at the start hour."""
+    assert should_refresh(datetime(2026, 7, 1, 22, 0, tzinfo=TZ), 22, 6, 60, dormant=True)
+    assert not should_refresh(datetime(2026, 7, 1, 2, 0, tzinfo=TZ), 22, 6, 60, dormant=True)
+
+
+def test_new_trails_are_active_unknown_and_not_followed() -> None:
+    """Only active trails that are neither known nor followed count as new."""
+    inactive = replace(_trail(4), active=False)
+    facility = _facility((_trail(1), _trail(2), _trail(3), inactive))
+    assert [t.trail_id for t in new_trails(facility, {"1"}, [2])] == [3]
+    assert new_trails(facility, {"1", "3"}, [2]) == []
