@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 - 2026-12-27
+
+### Fixed
+- Client tests: fake responses carry headers; new tests for retries, rate limits and the shared pause. No changes to the integration itself.
+
 ## 0.4.0 - 2026-12-25
 
 ### Added
