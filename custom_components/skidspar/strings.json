@@ -20,7 +20,7 @@
       },
       "trails": {
         "title": "Choose trails",
-        "description": "Choose the trails at {facility} to follow.",
+        "description": "Choose the trails at {facility} to follow. Not active right now: {inactive}.",
         "data": {
           "trails": "Trails"
         }
@@ -45,6 +45,7 @@
     "step": {
       "settings": {
         "title": "Settings",
+        "description": "Not active right now: {inactive}.",
         "data": {
           "trails": "Trails",
           "scan_interval": "Update interval",

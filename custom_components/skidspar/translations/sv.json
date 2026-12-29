@@ -20,7 +20,7 @@
       },
       "trails": {
         "title": "Välj spår",
-        "description": "Välj vilka spår på {facility} som ska följas.",
+        "description": "Välj vilka spår på {facility} som ska följas. Inte aktiva just nu: {inactive}.",
         "data": {
           "trails": "Spår"
         }
@@ -45,6 +45,7 @@
     "step": {
       "settings": {
         "title": "Inställningar",
+        "description": "Inte aktiva just nu: {inactive}.",
         "data": {
           "trails": "Spår",
           "scan_interval": "Uppdateringsintervall",

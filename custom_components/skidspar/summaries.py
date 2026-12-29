@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import replace
 from datetime import datetime, timedelta
+import math
 from typing import Final
 
 from .const import (
@@ -93,7 +94,8 @@ def should_refresh(
         interval_min = max(interval_min, QUIET_INTERVAL_MIN)
     day = 24 * 60
     elapsed = (now.hour * 60 + now.minute - start_hour * 60) % day
-    span = (end_hour - start_hour) * 60 % day
+    # 0-24 (and 24-0) is the whole day, not an empty window.
+    span = (end_hour - start_hour) * 60 % day or day
     if elapsed > span:
         return False
     return elapsed % max(interval_min, 1) == 0
@@ -141,7 +143,8 @@ def rating_label(value: float | None) -> str | None:
     """Return the site's word for an average rating, rounded to the nearest half star."""
     if value is None or value <= 0:
         return None
-    return TRACK_RATING_LABELS.get(min(max(round(value * 2) / 2, 0.5), 5.0))
+    # Half up (3.25 -> 3.5), not Python's round-half-to-even.
+    return TRACK_RATING_LABELS.get(min(max(math.floor(value * 2 + 0.5) / 2, 0.5), 5.0))
 
 
 def _status_text(value: int | None) -> str | None:
@@ -259,7 +262,7 @@ def bus_event_data(
 ) -> dict[str, str | int | float | None]:
     """Return the payload of the ``skidspar_update`` bus event (no author names)."""
     trail = trails.get(event.trail_id) if event.trail_id is not None else None
-    names = _report_trail_names(event, trails)
+    names = _report_trail_names(event, {t.trail_id: t for t in facility.trails})
     return {
         "change": str(event.change),
         "facility": facility.name,
@@ -279,6 +282,11 @@ def _report_trail_names(event: ChangeEvent, trails: Mapping[int, Trail]) -> str 
         return None
     names = [trails[int(i)].display_name for i in raw.split(",") if int(i) in trails]
     return ", ".join(names) or None
+
+
+def inactive_trail_names(facility: Facility) -> str:
+    """Return the names of the trails that are not active, or a dash when all are."""
+    return ", ".join(t.display_name for t in facility.trails if not t.active) or "–"
 
 
 def truncate_state(value: str | None, limit: int) -> str | None:

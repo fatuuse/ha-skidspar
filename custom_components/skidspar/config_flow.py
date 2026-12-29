@@ -55,7 +55,7 @@ from .const import (
     MIN_SCAN_INTERVAL_H,
     SITE_TIMEZONE,
 )
-from .models import Facility, SearchResult, Trail
+from .models import Facility, SearchResult
 from .parser import (
     InvalidFacilityUrlError,
     SkidsparParseError,
@@ -67,7 +67,7 @@ from .parser import (
     parse_search_data,
 )
 from .shared import get_throttle
-from .summaries import interval_hours
+from .summaries import inactive_trail_names, interval_hours
 
 
 class FlowError(Exception):
@@ -111,16 +111,11 @@ async def async_load_facility(hass: HomeAssistant, path: str) -> Facility:
         raise FlowError("invalid_page") from err
 
 
-def _trail_label(trail: Trail) -> str:
-    label = trail.display_name
-    return label if trail.active else f"{label} (inaktivt)"
-
-
 def _trail_selector(facility: Facility) -> SelectSelector:
     options = [
         SelectOptionDict(
             value=str(trail.trail_id),
-            label=_trail_label(trail),
+            label=trail.display_name,
         )
         for trail in facility.trails
     ]
@@ -287,7 +282,10 @@ class SkidsparConfigFlow(ConfigFlow, domain=DOMAIN):
                 }
             ),
             errors=errors,
-            description_placeholders={"facility": facility.name},
+            description_placeholders={
+                "facility": facility.name,
+                "inactive": inactive_trail_names(facility),
+            },
         )
 
 
@@ -360,4 +358,5 @@ class SkidsparOptionsFlow(OptionsFlowWithReload):
             step_id="settings",
             data_schema=self.add_suggested_values_to_schema(schema, suggested),
             errors=errors,
+            description_placeholders={"inactive": inactive_trail_names(facility)},
         )

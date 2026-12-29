@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.4.3 - 2026-12-29
+
+### Fixed
+- Requests already waiting their turn are no longer sent after another request hit a rate limit (at startup with several facilities, one HTTP 429 could still be followed by the other queued requests).
+- An active window of 0–24 was treated as empty since 0.4.0, so the facility was fetched only at midnight. It is the whole day again.
+- `report_trail_names` in the bus event now also names trails you do not follow (before, only followed trails got a name).
+- The trail picker no longer has a hard-coded Swedish "(inaktivt)" in the labels; inactive trails are listed in the translated step description instead.
+- The rating word rounds halves up (3.25 gives "Bra", like 3.75 gives "Riktigt bra"); before, Python's round-half-to-even gave "Ganska bra".
+
+## 0.4.2 - 2026-12-28
+
+### Changed
+- README: badges (Home Assistant version, release, HACS, skidspar.se status, tests, installations) and an "Add to HACS" button. No changes to the integration itself.
+
 ## 0.4.1 - 2026-12-27
 
 ### Fixed
