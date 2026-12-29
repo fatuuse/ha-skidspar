@@ -1,5 +1,12 @@
 # Skidspår för Home Assistant
 
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2025.8+-blue?logo=home-assistant)](https://www.home-assistant.io/)
+[![Release](https://img.shields.io/github/v/release/fatuuse/ha-skidspar)](https://github.com/fatuuse/ha-skidspar/releases)
+[![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![skidspar.se](https://img.shields.io/website?url=https%3A%2F%2Fwww.skidspar.se&label=skidspar.se)](https://www.skidspar.se)
+[![Tester och kontroller](https://img.shields.io/github/check-runs/fatuuse/ha-skidspar/main?label=tester)](https://github.com/fatuuse/ha-skidspar/actions)
+[![Installationer](https://img.shields.io/badge/dynamic/json?label=installationer&query=%24.skidspar.total&url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json)](https://analytics.home-assistant.io/custom_integrations.json)
+
 Följ längdskidspår från [skidspar.se](https://www.skidspar.se): när spåren senast spårades, omdömen, meddelanden och nya rapporter.
 
 Skidspar.se har inget dokumenterat API, och `api.skidspar.se` stänger ute automatiska hämtningar i sin `robots.txt`, så det används inte. Integrationen läser samma data som anläggningssidan själv laddar: först den lätta `.data`-varianten av sidan (bara anläggningsdelen) och, om den inte går att läsa, sidans HTML. Det är ett anrop per uppdatering, och det anropet innehåller alla spår och rapporterna.
@@ -27,6 +34,8 @@ För varje spår du följer (namnet börjar med spårets namn):
 Events skickas inte vid omstart, bara när något ändras mellan två uppdateringar.
 
 ## Installation
+
+[![Lägg till i HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=fatuuse&repository=ha-skidspar&category=integration)
 
 1. HACS → Integrationer → ⋮ → Anpassade arkiv → lägg till repot som *Integration*.
 2. Installera **Skidspår** och starta om Home Assistant.

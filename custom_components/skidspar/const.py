@@ -21,7 +21,7 @@ RETRY_DELAYS_S: Final = (5.0, 15.0)
 # no Retry-After, and never longer than the cap.
 RATE_LIMIT_DEFAULT_S: Final = 15 * 60
 RATE_LIMIT_MAX_S: Final = 6 * 60 * 60
-USER_AGENT: Final = "HomeAssistant-Skidspar/0.4.1"
+USER_AGENT: Final = "HomeAssistant-Skidspar/0.4.3"
 
 CONF_FACILITY_PATH: Final = "facility_path"
 CONF_FACILITY_NAME: Final = "facility_name"

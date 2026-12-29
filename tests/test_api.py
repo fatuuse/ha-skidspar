@@ -144,3 +144,21 @@ async def test_clients_sharing_a_throttle_share_the_pause() -> None:
     with pytest.raises(SkidsparRateLimitedError):
         await second.async_get_facility_data("/d/e/f")
     assert other.calls == 0
+
+
+async def test_a_request_waiting_its_turn_respects_a_new_pause() -> None:
+    """A request queued behind a rate-limited one is not sent."""
+    throttle = Throttle(min_interval=0)
+    session = _FakeSession(_FakeResponse(200, "ok"))
+    client = SkidsparClient(session, throttle=throttle, retry_delays=())  # type: ignore[arg-type]
+
+    original = throttle.wait_turn
+
+    async def wait_then_pause() -> None:
+        await original()
+        throttle.pause(300)
+
+    throttle.wait_turn = wait_then_pause  # type: ignore[method-assign]
+    with pytest.raises(SkidsparRateLimitedError):
+        await client.async_get_facility_data("/a/b/c")
+    assert session.calls == 0

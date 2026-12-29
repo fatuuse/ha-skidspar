@@ -89,6 +89,11 @@ class SkidsparClient:
 
     async def _get_once(self, path: str) -> str:
         await self._throttle.wait_turn()
+        # Another request may have hit a rate limit while this one waited its turn.
+        paused = self._throttle.paused_for()
+        if paused > 0:
+            LOGGER.debug("GET %s skipped, rate-limit pause %.0f s left", path, paused)
+            raise SkidsparRateLimitedError(paused)
         url = self.url(path)
         LOGGER.debug("GET %s", url)
         try:

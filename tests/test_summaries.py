@@ -20,6 +20,7 @@ from custom_components.skidspar.models import (
 from custom_components.skidspar.summaries import (
     bus_event_data,
     detect_changes,
+    inactive_trail_names,
     interval_hours,
     is_dormant,
     is_quiet,
@@ -300,6 +301,11 @@ def test_bus_event_data_for_trail_and_facility() -> None:
     assert "report_trail_names" not in data
     about = ChangeEvent(ChangeType.NEW_REPORT, None, {"report_trail_ids": "1,99"})
     assert bus_event_data(about, facility, {1: trail})["report_trail_names"] == "Spår 1 (5 km)"
+    # A report about a trail on the page that is not followed still gets its name.
+    other = _trail(2)
+    both = _facility((trail, other))
+    about_other = ChangeEvent(ChangeType.NEW_REPORT, None, {"report_trail_ids": "2"})
+    assert bus_event_data(about_other, both, {1: trail})["report_trail_names"] == "Spår 2 (5 km)"
 
 
 @pytest.mark.parametrize(
@@ -327,6 +333,8 @@ def test_report_flags_are_in_the_attributes() -> None:
         (2.5, "Helt okej"),
         (3.2, "Ganska bra"),
         (3.3, "Bra"),
+        (3.25, "Bra"),
+        (3.75, "Riktigt bra"),
         (5.0, "Kan inte bli bättre"),
     ],
 )
@@ -359,3 +367,24 @@ def test_new_trails_are_active_unknown_and_not_followed() -> None:
     facility = _facility((_trail(1), _trail(2), _trail(3), inactive))
     assert [t.trail_id for t in new_trails(facility, {"1"}, [2])] == [3]
     assert new_trails(facility, {"1", "3"}, [2]) == []
+
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [(0, 24), (24, 0)],
+)
+def test_should_refresh_whole_day_window(start: int, end: int) -> None:
+    """0-24 is the whole day: every interval step is fetched, not only midnight."""
+    hits = [
+        h
+        for h in range(24)
+        if should_refresh(datetime(2026, 12, 6, h, 0, tzinfo=TZ), start, end, 360)
+    ]
+    assert hits == [0, 6, 12, 18]
+
+
+def test_inactive_trail_names() -> None:
+    """Inactive trails are listed by name; a dash when every trail is active."""
+    closed = replace(_trail(2), active=False)
+    assert inactive_trail_names(_facility((_trail(1), closed))) == "Spår 2 (5 km)"
+    assert inactive_trail_names(_facility((_trail(1),))) == "–"
