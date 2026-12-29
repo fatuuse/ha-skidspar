@@ -34,3 +34,4 @@ jobs:
           custom_components/skidspar/parser.py
           custom_components/skidspar/summaries.py
           custom_components/skidspar/turbo_stream.py
+          custom_components/skidspar/ratelimit.py
